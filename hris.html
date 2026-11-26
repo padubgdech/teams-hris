@@ -1747,6 +1747,14 @@
         <label>วันที่ทำ OT</label>
         <input type="date" id="ot-date" data-today="1">
       </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>ช่วงเวลา</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <label class="half-opt"><input type="radio" name="ot-span" value="custom" checked onchange="otSpan(this.value)"> กำหนดเวลาเอง</label>
+          <label class="half-opt"><input type="radio" name="ot-span" value="half" onchange="otSpan(this.value)"> ครึ่งวัน (4 ชม.)</label>
+          <label class="half-opt"><input type="radio" name="ot-span" value="full" onchange="otSpan(this.value)"> เต็มวัน (8 ชม.)</label>
+        </div>
+      </div>
       <div class="form-group">
         <label>เวลาเริ่ม</label>
         <input type="time" id="ot-start" value="18:00">
@@ -1768,7 +1776,7 @@
     </div>
 
     <div class="form-group">
-      <label>เหตุผล <span style="color:var(--red)">*</span></label>
+      <label>เหตุผล <span style="color:var(--text-muted);font-weight:400">(ไม่บังคับ)</span></label>
       <textarea id="ot-req-reason" rows="3" placeholder="อธิบายเหตุผลการทำ OT เช่น กำหนดส่งงาน, ส่งงานลูกค้า, แก้ไขด่วน..."></textarea>
     </div>
 
@@ -4193,6 +4201,7 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 
 async function openOTModal() {
   openModal('modal-ot-request');
+  { const c = document.querySelector('input[name="ot-span"][value="custom"]'); if (c) c.checked = true; updateOTPreview && updateOTPreview(); }
   // Load approvers from API
   try {
     const users = await apiCall('GET','/api/approvers');
@@ -5186,7 +5195,6 @@ function submitOTRequest() {
   const end    = document.getElementById('ot-end').value;
   const type   = document.getElementById('ot-req-type').value;
   const reason = document.getElementById('ot-req-reason').value.trim();
-  if(!reason) { showToast('Please enter a reason','error'); return; }
 
   const [sh, sm] = start.split(':').map(Number);
   const [eh, em] = end.split(':').map(Number);
@@ -5226,9 +5234,23 @@ function updateOTPreview() {
   const e = document.getElementById('ot-end')?.value;
   if(!s||!e) return;
   const [sh,sm]=s.split(':').map(Number), [eh,em]=e.split(':').map(Number);
-  const mins = (eh*60+em)-(sh*60+sm);
+  const mins = _otMins(s, e);
   const preview = document.getElementById('ot-hours-val');
-  if(preview) preview.textContent = mins>0 ? `${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m` : '—';
+  const full = document.querySelector('input[name="ot-span"]:checked')?.value === 'full';
+  if(preview) preview.textContent = mins>0 ? `${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m${full ? ' (หักพักเที่ยง 1 ชม.)' : ''}` : '—';
+}
+// OT time presets: half day 09:00–13:00 (4h) · full day 09:00–18:00 minus a 1-hour lunch (8h)
+function _otMins(s, e) {
+  const [sh,sm]=s.split(':').map(Number), [eh,em]=e.split(':').map(Number);
+  let m = (eh*60+em)-(sh*60+sm);
+  if (document.querySelector('input[name="ot-span"]:checked')?.value === 'full' && m > 300) m -= 60;
+  return m;
+}
+function otSpan(v) {
+  const s = document.getElementById('ot-start'), e = document.getElementById('ot-end');
+  if (v === 'half') { s.value = '09:00'; e.value = '13:00'; }
+  else if (v === 'full') { s.value = '09:00'; e.value = '18:00'; }
+  updateOTPreview();
 }
 
 // ════════════ OT STATE (checkin page - removed) ════════════
@@ -6492,6 +6514,85 @@ async function saveLeaveEdit(id){
   else { btn.disabled=false; btn.textContent='บันทึก'; showToast((r&&r.error)||'แก้ไขไม่สำเร็จ','error'); }
 }
 
+
+// ══ Employees page: leave overview columns (remaining / used) + side panel with balances & history ══
+const _EL_T = [['annual','ลาพักร้อน','#16A34A'],['sick','ลาป่วย','#DC2626'],['casual','ลากิจ','#2563EB'],['comp','ลาชดเชย','#7C3AED']];
+const _EL_TYPE = { Annual:'annual', Sick:'sick', Casual:'casual', Compensatory:'comp', Comp:'comp_earn' };
+let _elYear = new Date().getFullYear(), _elBal = {}, _elBalYear = null, _elLeaves = null;
+const _elEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function _elIsMgr(){ return currentUser && ['admin','hr_manager','hr_staff'].includes(currentUser.role); }
+async function _elLoad(force){
+  if (!useApi || !_elIsMgr()) return false;
+  if (force || _elBalYear !== _elYear) {
+    const rows = await apiCall('GET', '/api/leave/balances?year=' + _elYear);
+    _elBal = {}; (Array.isArray(rows) ? rows : []).forEach(r => _elBal[r.user_id] = r); _elBalYear = _elYear;
+  }
+  return true;
+}
+function _elTotal(b){ return b ? (b.total ?? b.entitlement ?? 0) : 0; }
+function _elCell(b, color){
+  if (!b) return '<td style="color:var(--text-muted)">—</td>';
+  const tot = _elTotal(b), used = +b.used || 0, rem = +b.remaining || 0, p = tot ? Math.min(100, used / tot * 100) : 0;
+  const low = tot && rem / tot <= .25;
+  return `<td style="min-width:118px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><b style="font-size:15px;color:${low ? '#DC2626' : '#111'}">${rem}</b><span style="font-size:11px;color:var(--text-muted);white-space:nowrap">ใช้ ${used} / ${tot}</span></div><div style="height:6px;background:#F1F2F4;border-radius:99px;overflow:hidden;margin-top:5px"><i style="display:block;height:100%;width:${p}%;background:${color};border-radius:99px"></i></div></td>`;
+}
+const _renderEmployeesBase = renderEmployees;
+renderEmployees = function(list){
+  _renderEmployeesBase(list);
+  const head = document.querySelector('#emp-table thead tr'); if (!head) return;
+  head.querySelectorAll('.el-th').forEach(x => x.remove());
+  if (!_elIsMgr() || !useApi) return;
+  const actTh = head.lastElementChild;
+  _EL_T.forEach(([k, t, c]) => actTh.insertAdjacentHTML('beforebegin', `<th class="el-th" style="color:${c};white-space:nowrap">${t} <span style="color:var(--text-muted);font-weight:400">เหลือ</span></th>`));
+  _elEnsureYearSel();
+  const paint = () => {
+    const rows = document.querySelectorAll('#emp-tbody > tr');
+    rows.forEach((tr, i) => {
+      const e = list[i]; if (!e) return;
+      tr.querySelectorAll('.el-td').forEach(x => x.remove());
+      const b = _elBal[e._uid] || {};
+      const act = tr.lastElementChild;
+      _EL_T.forEach(([k, t, c]) => { act.insertAdjacentHTML('beforebegin', _elCell(e._uid ? b[k] : null, c)); act.previousElementSibling.classList.add('el-td'); });
+      const nm = tr.querySelector('.emp-name');
+      if (nm && e._uid && !nm.dataset.el) { nm.dataset.el = 1; nm.style.cursor = 'pointer'; nm.title = 'ดูวันลาของพนักงาน'; nm.onclick = () => openEmpLeavePanel(e._uid); nm.style.textDecoration = 'underline dotted #9CA3AF'; nm.style.textUnderlineOffset = '3px'; }
+    });
+  };
+  if (_elBalYear === _elYear) paint();
+  _elLoad(true).then(ok => { if (ok) paint(); });
+};
+function _elEnsureYearSel(){
+  if (document.getElementById('el-year')) return;
+  const tools = document.querySelector('#view-employees select')?.parentElement; if (!tools) return;
+  const y = new Date().getFullYear();
+  tools.insertAdjacentHTML('beforeend', `<select id="el-year" style="width:auto;min-width:110px" title="ปีของวันลา" onchange="_elYear=+this.value;renderEmployees(employees)">${[y - 1, y, y + 1].map(v => `<option value="${v}" ${v === _elYear ? 'selected' : ''}>วันลาปี ${v + 543}</option>`).join('')}</select>`);
+}
+async function openEmpLeavePanel(uid){
+  await _elLoad();
+  const e = (employees || []).find(x => x._uid === uid) || {}, b = _elBal[uid] || {};
+  if (!_elLeaves) { const r = await apiCall('GET', '/api/leave?scope=team'); _elLeaves = Array.isArray(r) ? r : []; setTimeout(() => _elLeaves = null, 60000); }
+  const hist = _elLeaves.filter(r => r.user_id === uid && (r.from_date || '').startsWith(_elYear + '-') && r.status !== 'Cancelled')
+    .sort((a, c) => (c.from_date || '').localeCompare(a.from_date || ''));
+  const TH = { Annual:'ลาพักร้อน', Sick:'ลาป่วย', Casual:'ลากิจ', Compensatory:'ลาชดเชย', Comp:'ทำงานวันหยุด' };
+  const COL = { Annual:'#16A34A', Sick:'#DC2626', Casual:'#2563EB', Compensatory:'#7C3AED', Comp:'#9333EA' };
+  const ST = { Approved:['อนุมัติ','#DCFCE7','#15803D'], Pending:['รออนุมัติ','#FEF3C7','#92400E'], Rejected:['ไม่อนุมัติ','#FEE2E2','#B91C1C'] };
+  document.getElementById('el-panel')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="el-panel" onclick="if(event.target===this)this.remove()" style="position:fixed;inset:0;background:rgba(17,17,17,.35);z-index:8500;display:flex;justify-content:flex-end">
+   <div style="width:min(400px,100vw);height:100%;background:#fff;overflow-y:auto;padding:22px;box-shadow:-12px 0 40px rgba(0,0,0,.18)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div style="display:flex;gap:10px;align-items:center"><div class="emp-avatar" style="background:${e.color || '#6B7280'}">${e.initials || '?'}</div><div><div style="font-weight:700">${_elEsc(e.name)}</div><div style="font-size:12px;color:var(--text-muted)">${_elEsc(e.pos)} · ${_elEsc(e.dept)} · เริ่ม ${e.joined || '—'}</div></div></div>
+      <button onclick="document.getElementById('el-panel').remove()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#6B7280;line-height:1">×</button></div>
+    <div style="font-weight:700;margin:18px 0 4px">ยอดวันลา ปี ${_elYear + 543}</div>
+    ${_EL_T.map(([k, t, c]) => { const x = b[k]; if (!x) return ''; const tot = _elTotal(x), p = tot ? Math.min(100, x.used / tot * 100) : 0;
+      return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:${c};font-weight:600">${t}</span><span><b style="font-size:14px">${x.remaining}</b> เหลือ · ใช้ ${x.used}/${tot}${k === 'annual' && x.carry ? ` <span style="color:var(--text-muted)">(ยกมา ${x.carry})</span>` : ''}</span></div><div style="height:7px;background:#F1F2F4;border-radius:99px;overflow:hidden;margin-top:5px"><i style="display:block;height:100%;width:${p}%;background:${c}"></i></div></div>`; }).join('')}
+    <div style="font-weight:700;margin:22px 0 8px">ประวัติการลา ปี ${_elYear + 543} <span style="font-weight:400;color:var(--text-muted);font-size:12px">(${hist.length} รายการ)</span></div>
+    <div style="border-left:2px solid #F1F2F4;padding-left:14px">${hist.length ? hist.map(r => { const s = ST[r.status] || [r.status, '#F3F4F6', '#4B5563'];
+      return `<div style="position:relative;padding:7px 0;font-size:12.5px"><span style="position:absolute;left:-19px;top:12px;width:8px;height:8px;border-radius:50%;background:${COL[r.type] || '#9CA3AF'}"></span>
+        <b>${r.from_date}${r.to_date !== r.from_date ? ' – ' + r.to_date : ''}</b> · ${TH[r.type] || r.type} ${r.days} วัน${r.half ? ` <span style="color:#6366F1">(${r.half === 'pm' ? 'ครึ่งบ่าย' : 'ครึ่งเช้า'})</span>` : ''}
+        <span style="background:${s[1]};color:${s[2]};border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:600;margin-left:4px">${s[0]}</span>${r.reason ? `<div style="color:var(--text-muted);font-size:11.5px">${String(r.reason).replace(/</g, '&lt;')}</div>` : ''}</div>`; }).join('') : '<div style="color:var(--text-muted);font-size:12.5px;padding:6px 0">ยังไม่มีการลาในปีนี้</div>'}</div>
+    <div style="display:flex;gap:8px;margin-top:20px"><button class="btn btn-primary" style="font-size:12px" onclick="document.getElementById('el-panel').remove();openEditEmpModal(${uid})">✏️ แก้ไขข้อมูล</button><button class="btn" style="font-size:12px;background:#EDE9FE;color:#7C3AED;border:none" onclick="document.getElementById('el-panel').remove();openEmpLeaveAdmin(${uid})">📋 ตั้งค่าวันลา</button></div>
+   </div></div>`);
+}
+
 // Date inputs: a Buddhist-era year typed by mistake (e.g. 2569) is converted to the Christian year (2026)
 document.addEventListener('change', e => {
   const el = e.target; if (!el || el.type !== 'date' || !el.value) return;
@@ -6660,9 +6761,8 @@ submitOTRequest = async function(){
   const end   =document.getElementById('ot-end').value;
   const type  =document.getElementById('ot-req-type').value;
   const reason=document.getElementById('ot-req-reason').value.trim();
-  if(!reason){showToast('Please enter a reason','error');return;}
   const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
-  const mins=(eh*60+em)-(sh*60+sm);
+  const mins=_otMins(start,end);
   if(mins<=0){showToast('End time must be after start time','error');return;}
   const hours=Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m';
   const result=await apiCall('POST','/api/ot',{date,start_time:start,end_time:end,hours,type,reason});

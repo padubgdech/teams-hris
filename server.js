@@ -831,13 +831,13 @@ app.get('/api/ot', auth, (req, res) => {
 });
 app.post('/api/ot', auth, (req, res) => {
   const { date, start_time, end_time, hours, type, reason } = req.body;
-  if (!date || !start_time || !end_time || !reason) return res.status(400).json({ error: 'Missing fields' });
+  if (!date || !start_time || !end_time) return res.status(400).json({ error: 'Missing fields' });
   if (!isDate(date)) return res.status(400).json({ error: 'รูปแบบวันที่ไม่ถูกต้อง' });
   if (!RE_TIME.test(start_time) || !RE_TIME.test(end_time)) return res.status(400).json({ error: 'รูปแบบเวลาไม่ถูกต้อง (HH:MM)' });
   if (toMin(end_time) <= toMin(start_time)) return res.status(400).json({ error: 'เวลาสิ้นสุดต้องหลังเวลาเริ่ม' });
   const row = {
     id: genId('ot_requests'), user_id: req.user.id, date, start_time, end_time,
-    hours: hours||'', type: type||'Voluntary', reason,
+    hours: hours||'', type: type||'Voluntary', reason: String(reason || '').slice(0, 500),
     status:'Pending', approved_by: null, note:'', created_at: new Date().toISOString()
   };
   store.ot_requests.push(row);
@@ -1397,7 +1397,9 @@ function leaveBalance(userId, year) {
   const p = leavePolicy(), emp = store.employees.find(e => e.user_id === userId) || {};
   const simple = (type, base, bonusKey) => { const total = base + (+emp[bonusKey] || 0), used = usedDays(userId, type, year); return { total, used, remaining: Math.max(0, total - used) }; };
   return { user_id: userId, year, join_date: joinDateOf(userId), annual: annualBalance(userId, year),
-    sick: simple('Sick', p.sick_days, 'sick_bonus'), casual: simple('Casual', p.casual_days, 'casual_bonus'), policy: p };
+    sick: simple('Sick', p.sick_days, 'sick_bonus'), casual: simple('Casual', p.casual_days, 'casual_bonus'),
+    comp: (() => { const earned = usedDays(userId, 'Comp', year), used = usedDays(userId, 'Compensatory', year); return { total: earned, used, remaining: Math.max(0, earned - used) }; })(),
+    policy: p };
 }
 app.get('/api/leave/balance', auth, (req, res) => {
   const year = Number(req.query.year) || +bkkToday().slice(0, 4);
