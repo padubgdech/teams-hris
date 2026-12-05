@@ -3784,6 +3784,11 @@ async function loadHolidaysForMonth(yr, mo) {
 
 function renderCalendar() {
   const yr = state.calYear, mo = state.calMonth;
+  // Self-heal: if this year's holidays never loaded (e.g. the server was waking up), fetch them and redraw
+  if (typeof _holYearsLoaded !== 'undefined' && useApi && !_holYearsLoaded.has(yr) && !(window._holFetching || {})[yr]) {
+    window._holFetching = window._holFetching || {}; window._holFetching[yr] = true;
+    loadHolidaysYear(yr).finally(() => { window._holFetching[yr] = false; if (_holYearsLoaded.has(yr) && state.calYear === yr) renderCalendar(); });
+  }
   const label = new Date(yr, mo, 1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   document.getElementById('cal-month-label').textContent = label;
 
