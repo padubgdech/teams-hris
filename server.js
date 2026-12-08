@@ -1298,7 +1298,28 @@ app.get('/api/stats', auth, requireRole('admin','hr_manager','hr_staff'), (req, 
     pendingLeave:   store.leave_requests.filter(r => r.status === 'Pending').length,
     pendingOT:      store.ot_requests.filter(r => r.status === 'Pending').length,
     onLeaveToday:   new Set(store.leave_requests.filter(r => r.status === 'Approved' && r.type !== 'Comp' && r.from_date <= today && r.to_date >= today).map(r => r.user_id)).size,
+    newThisMonth:   store.employees.filter(e => (joinDateOf(e.user_id) || '').slice(0, 7) === today.slice(0, 7)).length,
   });
+});
+// Monthly attendance rate for the dashboard chart: days checked in ÷ (employees on staff × working days), up to today
+app.get('/api/stats/attendance', auth, requireRole('admin','hr_manager','hr_staff'), (req, res) => {
+  const today = bkkToday(), year = Number(req.query.year) || +today.slice(0, 4);
+  const wd = workdaysSetting(), hol = new Set(store.holidays.filter(h => h.active !== false).map(h => h.date));
+  const present = new Set(store.attendance.filter(a => a.check_in && a.retro_status !== 'Rejected' && (a.date || '').startsWith(year + '-')).map(a => a.user_id + '|' + a.date));
+  const staff = store.employees.map(e => ({ uid: e.user_id, from: joinDateOf(e.user_id) }));
+  const months = [];
+  for (let m = 1; m <= 12; m++) {
+    let expected = 0, came = 0;
+    const last = new Date(Date.UTC(year, m, 0)).getUTCDate();
+    for (let d = 1; d <= last; d++) {
+      const ds = `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      if (ds > today) break;
+      if (!wd.includes(new Date(ds + 'T00:00:00Z').getUTCDay()) || hol.has(ds)) continue;
+      staff.forEach(s => { if (s.from <= ds) { expected++; if (present.has(s.uid + '|' + ds)) came++; } });
+    }
+    months.push({ month: m, expected, present: came, rate: expected ? Math.round(came / expected * 1000) / 10 : null });
+  }
+  res.json({ year, months });
 });
 
 // ── HOLIDAYS ──────────────────────────────────────────────────────────────────
