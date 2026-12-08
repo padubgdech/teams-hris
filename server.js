@@ -41,10 +41,11 @@ let store = {
   settings: {},         // { approval_chain: { leave, ot, comp }, company, reminder }
   doc_requests: [],     // HR document requests (employment / salary certificates)
   announcements: [],    // company announcements + acknowledgements
-  impersonation_log: [] // admin "view as member" audit trail
+  impersonation_log: [], // admin "view as member" audit trail
+  supplies: []          // consumables shelf + out-of-stock reports (status ok/low/out/ord)
 };
 
-const STORE_KEYS = ['users','employees','attendance','leave_requests','ot_requests','inbox','appointments','holidays','_seq','departments','cal_notes','settings','doc_requests','announcements','impersonation_log'];
+const STORE_KEYS = ['users','employees','attendance','leave_requests','ot_requests','inbox','appointments','holidays','_seq','departments','cal_notes','settings','doc_requests','announcements','impersonation_log','supplies'];
 
 async function loadStore() {
   if (pgPool) {
@@ -1320,6 +1321,87 @@ app.get('/api/stats/attendance', auth, requireRole('admin','hr_manager','hr_staf
     months.push({ month: m, expected, present: came, rate: expected ? Math.round(came / expected * 1000) / 10 : null });
   }
   res.json({ year, months });
+});
+
+
+// ══════════════════════════════════════
+//  SUPPLIES — consumables shelf (กล่อง บับเบิล เทป…) + out-of-stock product reports
+//  Anyone: mark an item ใกล้หมด (low) / หมด (out) / มีของ (ok) → admins are notified.
+//  Admin / HR manager: mark สั่งแล้ว (ord) with an expected date → reporters are notified; add / edit / remove items.
+// ══════════════════════════════════════
+const SUP_STATUS = ['ok', 'low', 'out', 'ord'];
+const SUP_TH = { ok: 'มีของแล้ว', low: 'ใกล้หมด', out: 'หมดแล้ว', ord: 'สั่งแล้ว' };
+const SUP_DEFAULTS = [['📦','กล่องเบอร์ 0','ใบ'],['📦','กล่องเบอร์ A','ใบ'],['📦','กล่องเบอร์ B','ใบ'],['📦','กล่องเบอร์ C','ใบ'],['🫧','บับเบิล 65 ซม.','ม้วน'],['🫧','บับเบิล 130 ซม.','ม้วน'],['🧻','เทปใส 2 นิ้ว','ม้วน'],['🧻','เทประวังแตก','ม้วน'],['🏷️','สติกเกอร์ใบปะหน้า','ม้วน'],['✉️','ซองไปรษณีย์','แพ็ก'],['🧽','กระดาษฝอย','ถุง'],['🖨️','กระดาษปริ้นความร้อน','ม้วน']];
+function seedSupplies() {
+  store.settings = store.settings || {};
+  if (store.settings.supplies_seeded) return;
+  store.supplies = store.supplies || [];
+  SUP_DEFAULTS.forEach(([icon, name, unit]) => store.supplies.push({ id: genId('supplies'), kind: 'supply', icon, name, unit, status: 'ok', active: true, reporters: [], log: [], created_at: new Date().toISOString() }));
+  store.settings.supplies_seeded = 1; saveDb();
+}
+const supAdmins = () => store.users.filter(u => ['admin', 'hr_manager'].includes(u.role));
+const supLog = (it, uid, text) => { it.log = [...(it.log || []), { at: new Date().toISOString(), by: uid, text }].slice(-30); };
+const supOut = it => { const by = store.users.find(u => u.id === it.updated_by) || {}; return { ...it, updated_by_name: by.name || '', reporter_names: (it.reporters || []).map(id => (store.users.find(u => u.id === id) || {}).name || '') }; };
+const canManageSup = u => ['admin', 'hr_manager'].includes(u.role);
+app.get('/api/supplies', auth, (req, res) => {
+  seedSupplies();
+  res.json(store.supplies.filter(s => s.active !== false).map(supOut));
+});
+function supSetStatus(req, res, it, status, note, eta) {
+  note = String(note || '').slice(0, 300); eta = String(eta || '').slice(0, 40);
+  if (!SUP_STATUS.includes(status)) return res.status(400).json({ error: 'สถานะไม่ถูกต้อง' });
+  if (status === 'ord' && !canManageSup(req.user)) return res.status(403).json({ error: 'เฉพาะแอดมินกด "สั่งแล้ว" ได้' });
+  const me = store.users.find(u => u.id === req.user.id) || {}, prev = it.status;
+  const label = `${it.icon || ''} ${it.name}`.trim();
+  if (status === 'low' || status === 'out') {
+    if (!(it.reporters || []).includes(req.user.id)) it.reporters = [...(it.reporters || []), req.user.id];
+    // Tell admins — but don't spam them if the item was already reported at this level or higher, or is already ordered
+    const rank = { ok: 0, low: 1, out: 2, ord: 3 };
+    if (rank[status] > rank[prev] && prev !== 'ord') supAdmins().filter(a => a.id !== req.user.id).forEach(a =>
+      notify(req.user.id, a.id, `${status === 'out' ? '🔴' : '🟠'} ${label} — ${SUP_TH[status]}`, `${me.name || ''} แจ้งว่า ${label} ${SUP_TH[status]}${note ? '\nหมายเหตุ: ' + note : ''}\nกด "สั่งแล้ว" ได้ที่เมนู 📦 แจ้งของ`));
+    if (prev === 'ord') { /* already ordered: keep the order, just record the report */ supLog(it, req.user.id, `${me.name || ''} แจ้ง${SUP_TH[status]} (สั่งไว้แล้ว)`); saveDb(); return res.json({ ok: true, item: supOut(it), already_ordered: true }); }
+  }
+  if (status === 'ord') {
+    (it.reporters || []).filter(id => id !== req.user.id).forEach(id => notify(req.user.id, id, `🛒 ${label} — สั่งแล้ว`, `${me.name || ''} สั่ง ${label} แล้ว${eta ? '\nคาดว่าได้ของ: ' + eta : ''}${note ? '\nหมายเหตุ: ' + note : ''}`));
+    it.eta = eta;
+  }
+  if (status === 'ok') {
+    if (prev !== 'ok') (it.reporters || []).filter(id => id !== req.user.id).forEach(id => notify(req.user.id, id, `✅ ${label} — มีของแล้ว`, `${me.name || ''} อัปเดตว่า ${label} มีของแล้ว`));
+    it.reporters = []; it.eta = '';
+    if (it.kind === 'sku') it.active = false;   // out-of-stock product reports close themselves once restocked
+  }
+  it.status = status; it.note = note; it.updated_by = req.user.id; it.updated_at = new Date().toISOString();
+  supLog(it, req.user.id, `${me.name || ''} → ${SUP_TH[status]}${eta ? ' · ได้ของ ' + eta : ''}${note ? ' · ' + note : ''}`);
+  saveDb(); res.json({ ok: true, item: supOut(it) });
+}
+app.put('/api/supplies/:id/status', auth, (req, res) => {
+  const it = store.supplies.find(s => s.id == req.params.id && s.active !== false);
+  if (!it) return res.status(404).json({ error: 'Not found' });
+  return supSetStatus(req, res, it, req.body.status, req.body.note, req.body.eta);
+});
+// Report a product (SKU) that ran out — anyone. Re-reporting an open one just adds you to its reporters.
+app.post('/api/supplies/report', auth, (req, res) => {
+  const name = String(req.body.name || '').trim().slice(0, 120); if (!name) return res.status(400).json({ error: 'กรุณาระบุสินค้า' });
+  const status = req.body.status === 'low' ? 'low' : 'out', note = String(req.body.note || '').slice(0, 300);
+  let it = store.supplies.find(s => s.kind === 'sku' && s.active !== false && s.name.toLowerCase() === name.toLowerCase());
+  if (!it) { it = { id: genId('supplies'), kind: 'sku', icon: '📦', name, unit: '', status: 'ok', active: true, reporters: [], log: [], created_at: new Date().toISOString() }; store.supplies.push(it); }
+  return supSetStatus(req, res, it, status, note, '');
+});
+app.post('/api/supplies', auth, (req, res) => {
+  if (!canManageSup(req.user)) return res.status(403).json({ error: 'Forbidden' });
+  const name = String(req.body.name || '').trim().slice(0, 80); if (!name) return res.status(400).json({ error: 'กรุณาระบุชื่อ' });
+  if (store.supplies.some(s => s.active !== false && s.kind === 'supply' && s.name === name)) return res.status(409).json({ error: 'มีรายการนี้แล้ว' });
+  const it = { id: genId('supplies'), kind: 'supply', icon: String(req.body.icon || '📦').slice(0, 8), name, unit: String(req.body.unit || '').slice(0, 20), status: 'ok', active: true, reporters: [], log: [], created_at: new Date().toISOString() };
+  store.supplies.push(it); saveDb(); res.status(201).json(supOut(it));
+});
+app.put('/api/supplies/:id', auth, (req, res) => {
+  if (!canManageSup(req.user)) return res.status(403).json({ error: 'Forbidden' });
+  const it = store.supplies.find(s => s.id == req.params.id); if (!it) return res.status(404).json({ error: 'Not found' });
+  if (req.body.name !== undefined) { const n = String(req.body.name).trim().slice(0, 80); if (!n) return res.status(400).json({ error: 'กรุณาระบุชื่อ' }); it.name = n; }
+  if (req.body.icon !== undefined) it.icon = String(req.body.icon).slice(0, 8);
+  if (req.body.unit !== undefined) it.unit = String(req.body.unit).slice(0, 20);
+  if (req.body.active !== undefined) it.active = !!req.body.active;
+  saveDb(); res.json(supOut(it));
 });
 
 // ── HOLIDAYS ──────────────────────────────────────────────────────────────────

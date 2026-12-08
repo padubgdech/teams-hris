@@ -8158,6 +8158,159 @@ async function _pollF789() {
   doLogout = function() { _f789Started = false; _f789.anns = []; _f789.allDocs = []; return _loF.apply(this, arguments); };
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+//  📦 แจ้งของ — consumables shelf (tap a card → ใกล้หมด / หมด) + out-of-stock products
+//  Admin / HR manager get notified and press "🛒 สั่งแล้ว"
+// ══════════════════════════════════════════════════════════════════════════════
+const _sup = { items: [], loaded: false };
+const _supCanManage = () => !!currentUser && ['admin', 'hr_manager'].includes(currentUser.role);
+const SUP_META = { ok: ['มีของ', '#22C55E', '#F0FDF4', '#BBF7D0'], low: ['ใกล้หมด', '#D97706', '#FFFBEB', '#FCD34D'], out: ['หมดแล้ว', '#DC2626', '#FEF2F2', '#FCA5A5'], ord: ['สั่งแล้ว', '#7C3AED', '#F5F3FF', '#C4B5FD'] };
+(function registerSupplies() {
+  const main = NAV_SECTIONS.find(s => s.labelKey === 'section_main');
+  if (main && !main.items.find(i => i.id === 'supplies')) main.items.push({ id: 'supplies', labelKey: 'nav_supplies', badge: null,
+    icon: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>' });
+  Object.assign(STRINGS.th, { nav_supplies: 'แจ้งของ / เบิกของ' });
+  Object.assign(STRINGS.en, { nav_supplies: 'Supplies' });
+  const _ep = effectivePerms;
+  effectivePerms = function(u) { const p = _ep.apply(this, arguments); if (!p.includes('supplies')) p.push('supplies'); return p; };
+  const content = document.getElementById('content');
+  if (content && !document.getElementById('view-supplies')) content.insertAdjacentHTML('beforeend', `
+    <div class="view" id="view-supplies">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+        <div class="page-title" style="margin-bottom:0">📦 แจ้งของ / เบิกของ</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" style="border:1px solid var(--border);background:#fff" onclick="openSkuReport()">📦 แจ้งสินค้าหมด</button>
+          <button class="btn" id="sup-add-btn" style="display:none;border:1px solid var(--border);background:#fff" onclick="openSupItem()">+ เพิ่มรายการ</button>
+        </div>
+      </div>
+      <div id="sup-body"></div>
+    </div>`);
+  const st = document.createElement('style');
+  st.textContent = `.sup-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.sup-kpi{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;border-left:4px solid}.sup-kpi .l{font-size:12px;color:var(--text-muted)}.sup-kpi .v{font-size:22px;font-weight:700}
+  .sup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .sup-tile{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px 12px;text-align:center;cursor:pointer;position:relative;transition:.15s}
+  .sup-tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.06)}.sup-tile .e{font-size:30px;line-height:1.2}.sup-tile b{display:block;margin-top:4px;font-size:13px}
+  .sup-tile .tag{position:absolute;top:8px;right:8px;font-size:10.5px;font-weight:600;border-radius:99px;padding:1px 8px}.sup-tile .who{font-size:11px;color:var(--text-muted);margin-top:6px;min-height:15px}
+  .sup-tile .bar{height:5px;border-radius:99px;margin:8px auto 0;width:70%}
+  .sup-sec{font-weight:700;margin:20px 0 10px}
+  @media(max-width:700px){.sup-kpis{grid-template-columns:1fr 1fr}.sup-grid{grid-template-columns:repeat(2,1fr)}}`;
+  document.head.appendChild(st);
+})();
+async function loadSupplies() { const r = await apiCall('GET', '/api/supplies'); if (Array.isArray(r)) { _sup.items = r; _sup.loaded = true; } _refreshSupBadge(); return _sup.items; }
+function _refreshSupBadge() {
+  const el = document.getElementById('nav-supplies'); if (!el || !currentUser) return;
+  let b = el.querySelector('.nav-badge'); if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; el.appendChild(b); }
+  const n = _supCanManage() ? _sup.items.filter(s => s.status === 'low' || s.status === 'out').length : 0;
+  b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
+}
+const _supAgo = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม.ที่แล้ว' : _thDate(iso, { day: 'numeric', month: 'short' }); };
+async function renderSupplies() {
+  const body = document.getElementById('sup-body'); if (!body) return;
+  document.getElementById('sup-add-btn').style.display = _supCanManage() ? '' : 'none';
+  if (!_sup.loaded) body.innerHTML = '<div style="color:var(--text-muted);padding:20px">กำลังโหลด…</div>';
+  await loadSupplies();
+  const sup = _sup.items.filter(s => s.kind !== 'sku'), sku = _sup.items.filter(s => s.kind === 'sku');
+  const n = s => _sup.items.filter(x => x.status === s).length;
+  const order = { out: 0, low: 1, ord: 2, ok: 3 };
+  const tile = s => { const [t, c, bg, bd] = SUP_META[s.status] || SUP_META.ok;
+    const who = s.status === 'ord' ? (s.eta ? 'ได้ของ ' + _e(s.eta) : 'รอของ') : (s.status === 'low' || s.status === 'out') ? `${_e((s.reporter_names || [])[0] || s.updated_by_name)} · ${_supAgo(s.updated_at)}` : '';
+    return `<div class="sup-tile" data-sup="${s.id}" style="${s.status !== 'ok' ? `background:${bg};border-color:${bd}` : ''}" onclick="openSupTile(${s.id})">
+      ${s.status !== 'ok' ? `<span class="tag" style="background:${bd};color:${c}">${s.status === 'ord' ? '🛒 ' : ''}${t}</span>` : ''}
+      <div class="e">${_e(s.icon || '📦')}</div><b>${_e(s.name)}</b><div class="bar" style="background:${c}"></div><div class="who">${who}</div></div>`; };
+  body.innerHTML = `<div class="sup-kpis">
+      <div class="sup-kpi" style="border-left-color:#DC2626"><div class="l">🔴 หมดแล้ว</div><div class="v" style="color:#DC2626">${n('out')}</div></div>
+      <div class="sup-kpi" style="border-left-color:#F59E0B"><div class="l">🟠 ใกล้หมด</div><div class="v">${n('low')}</div></div>
+      <div class="sup-kpi" style="border-left-color:#8B5CF6"><div class="l">🛒 สั่งแล้ว รอของ</div><div class="v">${n('ord')}</div></div>
+      <div class="sup-kpi" style="border-left-color:#22C55E"><div class="l">🟢 มีของ</div><div class="v">${sup.filter(x => x.status === 'ok').length}</div></div></div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">แตะการ์ดเพื่อแจ้ง <b style="color:#D97706">ใกล้หมด</b> / <b style="color:#DC2626">หมดแล้ว</b> — ระบบแจ้งแอดมินให้อัตโนมัติ${_supCanManage() ? ' · แอดมินแตะการ์ดเพื่อกด <b style="color:#7C3AED">🛒 สั่งแล้ว</b>' : ''}</div>
+    ${sku.length ? `<div class="sup-sec">📦 สินค้าหมด / ใกล้หมด (${sku.length})</div><div class="sup-grid">${sku.sort((a, b) => order[a.status] - order[b.status]).map(tile).join('')}</div>` : ''}
+    <div class="sup-sec">🧴 วัสดุสิ้นเปลือง</div>
+    <div class="sup-grid">${sup.sort((a, b) => order[a.status] - order[b.status]).map(tile).join('') || '<div style="color:var(--text-muted)">ยังไม่มีรายการ</div>'}</div>`;
+}
+function _supModal(html) {
+  document.getElementById('sup-modal')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="sup-modal" onclick="if(event.target===this)this.remove()" style="position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:9000;display:grid;place-items:center;padding:16px">
+    <div style="background:#fff;border-radius:16px;width:100%;max-width:380px;padding:22px;max-height:90vh;overflow-y:auto;position:relative">
+    <button onclick="document.getElementById('sup-modal').remove()" style="position:absolute;top:10px;right:14px;border:none;background:none;font-size:22px;cursor:pointer;color:#6B7280">×</button>${html}</div></div>`);
+}
+const _supBtn = (bd, extra) => `style="display:block;width:100%;border:1.5px solid ${bd};background:#fff;border-radius:10px;padding:11px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;${extra || ''}"`;
+function openSupTile(id) {
+  const s = _sup.items.find(x => x.id === id); if (!s) return;
+  const [t, c] = SUP_META[s.status] || SUP_META.ok, mgr = _supCanManage();
+  const log = (s.log || []).slice(-5).reverse();
+  _supModal(`<div style="text-align:center"><div style="font-size:40px">${_e(s.icon || '📦')}</div><div style="font-size:16px;font-weight:700">${_e(s.name)}</div>
+    <div style="margin-top:4px;font-size:12px;color:${c};font-weight:600">ตอนนี้: ${s.status === 'ord' ? '🛒 ' : ''}${t}${s.status === 'ord' && s.eta ? ' · ได้ของ ' + _e(s.eta) : ''}</div></div>
+    <textarea id="sup-note" rows="2" placeholder="หมายเหตุ (ไม่บังคับ) เช่น เหลือม้วนสุดท้าย" style="width:100%;margin-top:14px;border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;font:inherit;resize:vertical"></textarea>
+    ${s.status !== 'low' && s.status !== 'ord' ? `<button id="sup-b-low" ${_supBtn('#F59E0B')} onclick="setSupStatus(${id},'low')">🟠 ใกล้หมด</button>` : ''}
+    ${s.status !== 'out' && s.status !== 'ord' ? `<button id="sup-b-out" ${_supBtn('#DC2626')} onclick="setSupStatus(${id},'out')">🔴 หมดแล้ว</button>` : ''}
+    ${mgr && s.status !== 'ord' ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)"><input id="sup-eta" placeholder="คาดว่าได้ของ เช่น 15 ธ.ค. (ไม่บังคับ)" style="width:100%;border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;font:inherit"><button id="sup-b-ord" ${_supBtn('#7C3AED', 'background:#7C3AED;color:#fff')} onclick="setSupStatus(${id},'ord')">🛒 สั่งแล้ว</button></div>` : ''}
+    ${s.status !== 'ok' ? `<button id="sup-b-ok" ${_supBtn('#22C55E')} onclick="setSupStatus(${id},'ok')">🟢 ${s.status === 'ord' ? 'ได้ของแล้ว / เติมแล้ว' : 'มีของแล้ว'}</button>` : ''}
+    ${mgr && s.kind !== 'sku' ? `<button ${_supBtn('#E5E7EB', 'font-weight:500;color:#6B7280')} onclick="openSupItem(${id})">✏️ แก้ไขรายการ</button>` : ''}
+    ${log.length ? `<div style="margin-top:16px;font-size:12px;font-weight:700">ประวัติล่าสุด</div>${log.map(l => `<div style="font-size:11.5px;color:var(--text-muted);padding:3px 0">${_e(l.text)} · ${_supAgo(l.at)}</div>`).join('')}` : ''}`);
+}
+async function setSupStatus(id, status) {
+  const note = document.getElementById('sup-note')?.value || '', eta = document.getElementById('sup-eta')?.value || '';
+  const r = await apiCall('PUT', '/api/supplies/' + id + '/status', { status, note, eta });
+  if (!r || !r.ok) { showToast((r && r.error) || 'บันทึกไม่สำเร็จ', 'error'); return; }
+  document.getElementById('sup-modal')?.remove();
+  showToast(r.already_ordered ? 'แอดมินสั่งของนี้ไว้แล้ว — บันทึกการแจ้งของคุณแล้ว' : { low: 'แจ้งใกล้หมดแล้ว — แจ้งแอดมินให้แล้ว', out: 'แจ้งหมดแล้ว — แจ้งแอดมินให้แล้ว', ord: 'บันทึกว่าสั่งแล้ว — แจ้งคนที่แจ้งไว้แล้ว', ok: 'อัปเดตว่ามีของแล้ว' }[status], 'success');
+  renderSupplies();
+}
+function openSkuReport() {
+  const open = _sup.items.filter(s => s.kind === 'sku');
+  _supModal(`<div style="font-size:16px;font-weight:700;margin-bottom:12px">📦 แจ้งสินค้าหมด</div>
+    <label style="font-size:12px;font-weight:600">สินค้า / SKU</label>
+    <input id="sku-name" list="sku-open" placeholder="เช่น KH-BIN1-16L-BLACK" style="width:100%;margin-top:4px;border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;font:inherit">
+    <datalist id="sku-open">${open.map(s => `<option value="${_e(s.name)}">`).join('')}</datalist>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+      <label style="border:1.5px solid #FCD34D;border-radius:10px;padding:9px;text-align:center;cursor:pointer;font-size:13px"><input type="radio" name="sku-st" value="low"> 🟠 ใกล้หมด</label>
+      <label style="border:1.5px solid #FCA5A5;border-radius:10px;padding:9px;text-align:center;cursor:pointer;font-size:13px"><input type="radio" name="sku-st" value="out" checked> 🔴 หมดแล้ว</label></div>
+    <textarea id="sku-note" rows="2" placeholder="หมายเหตุ (ไม่บังคับ) เช่น เหลือ 4 ชิ้น ขายดีช่วงโปร" style="width:100%;margin-top:12px;border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;font:inherit"></textarea>
+    <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="submitSkuReport()">ส่งแจ้ง</button>`);
+}
+async function submitSkuReport() {
+  const name = document.getElementById('sku-name').value.trim(); if (!name) { showToast('กรุณาระบุสินค้า', 'error'); return; }
+  const status = document.querySelector('input[name="sku-st"]:checked')?.value || 'out';
+  const r = await apiCall('POST', '/api/supplies/report', { name, status, note: document.getElementById('sku-note').value });
+  if (!r || !r.ok) { showToast((r && r.error) || 'ส่งไม่สำเร็จ', 'error'); return; }
+  document.getElementById('sup-modal')?.remove(); showToast('แจ้งสินค้าหมดแล้ว — แจ้งแอดมินให้แล้ว', 'success'); renderSupplies();
+}
+function openSupItem(id) {
+  const s = id ? _sup.items.find(x => x.id === id) : { icon: '📦', name: '', unit: '' };
+  const fld = 'width:100%;margin-top:4px;border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;font:inherit';
+  _supModal(`<div style="font-size:16px;font-weight:700;margin-bottom:12px">${id ? '✏️ แก้ไขรายการ' : '+ เพิ่มวัสดุสิ้นเปลือง'}</div>
+    <div style="display:grid;grid-template-columns:80px 1fr;gap:10px"><div><label style="font-size:12px;font-weight:600">ไอคอน</label><input id="si-icon" value="${_e(s.icon)}" style="${fld};text-align:center;font-size:20px"></div>
+    <div><label style="font-size:12px;font-weight:600">ชื่อ</label><input id="si-name" value="${_e(s.name)}" placeholder="เช่น กล่องเบอร์ D" style="${fld}"></div></div>
+    <div style="font-size:11px;color:var(--text-muted);margin-top:4px">ไอคอนแนะนำ: 📦 🫧 🧻 🏷️ ✉️ 🧽 🖨️ ✂️ 🧤 🧹</div>
+    <label style="font-size:12px;font-weight:600;display:block;margin-top:10px">หน่วย</label><input id="si-unit" value="${_e(s.unit)}" placeholder="ม้วน / ใบ / แพ็ก" style="${fld}">
+    <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="saveSupItem(${id || 0})">บันทึก</button>
+    ${id ? `<button onclick="if(confirm('เอารายการนี้ออก?'))saveSupItem(${id},true)" style="width:100%;margin-top:8px;border:none;background:none;color:#DC2626;cursor:pointer;font:inherit;padding:8px">🗑️ เอารายการนี้ออก</button>` : ''}`);
+}
+async function saveSupItem(id, remove) {
+  const body = remove ? { active: false } : { icon: document.getElementById('si-icon').value || '📦', name: document.getElementById('si-name').value.trim(), unit: document.getElementById('si-unit').value.trim() };
+  if (!remove && !body.name) { showToast('กรุณาระบุชื่อ', 'error'); return; }
+  const r = await apiCall(id ? 'PUT' : 'POST', '/api/supplies' + (id ? '/' + id : ''), body);
+  if (!r || r.error) { showToast((r && r.error) || 'บันทึกไม่สำเร็จ', 'error'); return; }
+  document.getElementById('sup-modal')?.remove(); showToast(remove ? 'เอาออกแล้ว' : 'บันทึกแล้ว', 'success'); renderSupplies();
+}
+{
+  const _navS = nav;
+  nav = function(page) {
+    const r = _navS.apply(this, arguments);
+    if (page === 'supplies' && currentUser && currentUser.permissions.includes('supplies')) {
+      document.getElementById('breadcrumb').innerHTML = `<span style="color:var(--text-muted)">Home</span> &rsaquo; <strong>${t('nav_supplies')}</strong>`;
+      renderSupplies();
+    }
+    return r;
+  };
+  const _bsS = buildSidebar; let _supStarted = false;
+  buildSidebar = function() {
+    const r = _bsS.apply(this, arguments); _refreshSupBadge();
+    if (!_supStarted && currentUser) { _supStarted = true; setTimeout(() => { if (_supCanManage()) loadSupplies(); }, 1200); setInterval(() => { if (currentUser && _supCanManage()) loadSupplies(); }, 120000); }
+    return r;
+  };
+}
+
 </script>
 <!-- Notification Popup -->
 <div id="notif-popup">
