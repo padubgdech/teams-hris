@@ -494,6 +494,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>button,input,select,textarea{font-family:inherit}.half-opt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0;width:auto!important;margin:0!important;font-size:12px;border:1px solid #E5E7EB;border-radius:99px;padding:3px 10px;cursor:pointer;background:#fff}.half-opt:has(input:checked){background:#EEF2FF;border-color:#6366F1;color:#4338CA;font-weight:600}.half-opt input{accent-color:#6366F1;margin:0}
 </style>
+<script>
+// Minimal line icons (stroke, currentColor) used instead of emoji across the app: <i class=ic-NAME></i>
+const ICON_PATHS = {"check-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>", "x-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6M9 9l6 6\"/>", "clipboard": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/>", "save": "<path d=\"M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M17 21v-8H7v8M7 3v5h8\"/>", "pencil": "<path d=\"M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "package": "<path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5M12 22V12\"/>", "scale": "<path d=\"m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/>", "thermometer": "<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/>", "briefcase": "<rect x=\"2\" y=\"7\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/>", "alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\"/><path d=\"M12 9v4M12 17h.01\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"/>", "eye": "<path d=\"M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "file": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6M16 13H8M16 17H8M10 9H8\"/>", "bank": "<path d=\"M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z\"/>", "printer": "<path d=\"M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\"/>", "lock": "<rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "building": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "half": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a10 10 0 0 1 0 20z\" fill=\"#000\"/>", "clip": "<path d=\"m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48\"/>", "key": "<circle cx=\"7.5\" cy=\"15.5\" r=\"5.5\"/><path d=\"m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3\"/>", "trash": "<path d=\"M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "pin": "<path d=\"M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "steth": "<path d=\"M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3\"/><path d=\"M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/>", "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "refresh": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5\"/>", "megaphone": "<path d=\"m3 11 18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6\"/>", "cart": "<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>", "sunrise": "<path d=\"M12 2v8M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0\"/>", "sunset": "<path d=\"M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 6l-4 4-4-4M16 18a4 4 0 0 0-8 0\"/>", "stop": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/>", "bubble": "<circle cx=\"8\" cy=\"8\" r=\"4\"/><circle cx=\"16.5\" cy=\"9.5\" r=\"2.5\"/><circle cx=\"13\" cy=\"17\" r=\"4\"/>", "roll": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1\"/>", "mail": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"m22 7-10 6L2 7\"/>", "layers": "<path d=\"m12 2 10 5-10 5L2 7z\"/><path d=\"m2 17 10 5 10-5M2 12l10 5 10-5\"/>", "scissors": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12\"/>", "hand": "<path d=\"M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>", "sparkles": "<path d=\"m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z\"/>", "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z\"/>"};
+const EMO_MAP = {"✅": "check-circle", "❌": "x-circle", "📋": "clipboard", "💾": "save", "✏️": "pencil", "📅": "calendar", "🗓️": "calendar", "📦": "package", "⚖️": "scale", "⏰": "clock", "🕐": "clock", "🏖️": "sun", "🌴": "sun", "🤒": "thermometer", "💼": "briefcase", "⚠️": "alert", "⚠": "alert", "⚙️": "settings", "👁": "eye", "⏳": "hourglass", "⌛": "hourglass", "📝": "file", "📄": "file", "🏦": "bank", "🖨️": "printer", "🖨": "printer", "🔒": "lock", "🏢": "building", "📊": "chart", "🌗": "half", "📎": "clip", "🔑": "key", "🗑️": "trash", "🗑": "trash", "📌": "pin", "🔔": "bell", "🩺": "steth", "📬": "inbox", "📭": "inbox", "👤": "user", "🎌": "flag", "⛓️": "link", "🔄": "refresh", "📢": "megaphone", "🛒": "cart", "🌅": "sunrise", "🌇": "sunset", "⏹": "stop", "🫧": "bubble", "🧻": "roll", "🏷️": "tag", "✉️": "mail", "🧽": "layers", "✂️": "scissors", "🧤": "hand", "🧹": "sparkles", "🧴": "droplet"};
+(function(){
+  const enc = p => "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>" + p.replace(/"/g, "'") + "</svg>") + "\")";
+  let css = "[class^=ic-],[class*=' ic-']{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex-shrink:0;font-style:normal}"
+    + ".dot-r,.dot-o,.dot-g{display:inline-block;width:.62em;height:.62em;border-radius:50%;vertical-align:.04em;flex-shrink:0}.dot-r{background:#DC2626}.dot-o{background:#F59E0B}.dot-g{background:#22C55E}";
+  for (const k in ICON_PATHS) css += ".ic-" + k + "{--m:" + enc(ICON_PATHS[k]) + "}";
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+})();
+const EMO_RE = new RegExp('(' + Object.keys(EMO_MAP).concat(['🔴','🟠','🟢','👋','🧪']).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length).join('|') + ')\uFE0F?', 'g');
+function emo2ic(s) { return String(s == null ? '' : s).replace(EMO_RE, m => { const k = m.replace(/\uFE0F$/, ''); const n = EMO_MAP[k] || EMO_MAP[k + '\uFE0F']; return n ? '<i class=ic-' + n + '></i>' : ({'🔴':'<i class=dot-r></i>','🟠':'<i class=dot-o></i>','🟢':'<i class=dot-g></i>'}[k] || ''); }); }
+const SUP_ICONS = ['package','bubble','roll','tag','mail','layers','printer','scissors','hand','sparkles','droplet','clipboard','briefcase','trash'];
+function supIc(v) { v = String(v || 'package'); if (ICON_PATHS[v]) return '<i class=ic-' + v + '></i>'; const n = EMO_MAP[v] || EMO_MAP[v + '\uFE0F'] || EMO_MAP[v.replace(/\uFE0F$/, '')]; return '<i class=ic-' + (n || 'package') + '></i>'; }
+</script>
 </head>
 <body>
 
@@ -532,7 +548,7 @@
 
     <!-- ════════════════ DASHBOARD ════════════════ -->
     <div class="view active" id="view-dashboard">
-      <div class="page-title" id="dash-greeting">Good morning 👋</div>
+      <div class="page-title" id="dash-greeting">Good morning </div>
 
       <div class="grid grid-4">
         <div class="card">
@@ -541,7 +557,7 @@
             <div>
               <div class="stat-val" id="dash-emp-count">—</div>
               <div class="stat-label" data-i18n="total_employees">พนักงานทั้งหมด</div>
-              <div class="stat-change up" data-i18n="emp_this_month">↑ 5 คนเดือนนี้</div>
+              <div class="stat-change up" id="dash-new-month" style="display:none"></div>
             </div>
           </div>
         </div>
@@ -582,9 +598,9 @@
         <div class="card flex-1 card-p">
           <div class="card-header">
             <span class="card-title" data-i18n="performance_overview">ภาพรวมผลการปฏิบัติงาน</span>
-            <select style="width:auto;padding:5px 10px;font-size:12px">
-              <option data-i18n="last_year">ปีที่แล้ว</option>
-              <option data-i18n="this_year">ปีนี้</option>
+            <select id="dash-chart-year" style="width:auto;padding:5px 10px;font-size:12px" onchange="loadPerfChart(+this.value)">
+              <option value="0" data-i18n="this_year">ปีนี้</option>
+              <option value="-1" data-i18n="last_year">ปีที่แล้ว</option>
             </select>
           </div>
           <div style="font-size:28px;font-weight:800;color:var(--mint)" id="dash-perf-pct">—</div>
@@ -746,7 +762,7 @@
 
       <!-- Probation countdown banner — shown only during probation -->
       <div id="leave-probation-banner" style="display:none;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px 16px;margin-bottom:10px;align-items:center;gap:12px">
-        <span style="font-size:22px;flex-shrink:0">⏳</span>
+        <span style="font-size:22px;flex-shrink:0"><i class=ic-hourglass></i></span>
         <div style="flex:1;min-width:0">
           <div style="font-size:13px;font-weight:700;color:#92400E;margin-bottom:4px">
             อยู่ในช่วงทดลองงาน — เหลืออีก <span id="prob-days-left">—</span> วัน
@@ -831,7 +847,7 @@
         <div id="annual-lp-card" class="lp-card" style="background:#F0FDF4;border:1px solid #BBF7D0;border-top:none;border-right:none;border-radius:0 0 0 14px">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:10px">
-              <div id="annual-lp-icon" style="width:38px;height:38px;border-radius:12px;background:#D1FAE5;display:flex;align-items:center;justify-content:center;font-size:18px">🏖️</div>
+              <div id="annual-lp-icon" style="width:38px;height:38px;border-radius:12px;background:#D1FAE5;display:flex;align-items:center;justify-content:center;font-size:18px"><i class=ic-sun></i></div>
               <div><div id="annual-lp-name" style="font-size:13px;font-weight:800;color:#065F46">ลาพักร้อน</div><div id="annual-lp-eng" style="font-size:11px;color:#059669;font-weight:600">Annual Leave</div></div>
             </div>
             <div id="annual-lp-badge" style="background:#059669;color:#fff;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:800">6 วัน/ปี</div>
@@ -847,7 +863,7 @@
         <div class="lp-card" style="background:#FFF5F5;border:1px solid #FECACA;border-top:none;border-right:none;border-left:none;border-radius:0">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:10px">
-              <div style="width:38px;height:38px;border-radius:12px;background:#FEE2E2;display:flex;align-items:center;justify-content:center;font-size:18px">🤒</div>
+              <div style="width:38px;height:38px;border-radius:12px;background:#FEE2E2;display:flex;align-items:center;justify-content:center;font-size:18px"><i class=ic-thermometer></i></div>
               <div><div style="font-size:13px;font-weight:800;color:#991B1B">ลาป่วย</div><div style="font-size:11px;color:#DC2626;font-weight:600">Sick Leave</div></div>
             </div>
             <div style="background:#DC2626;color:#fff;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:800">30 วัน/ปี</div>
@@ -863,7 +879,7 @@
         <div class="lp-card" style="background:#EFF6FF;border:1px solid #BFDBFE;border-top:none;border-right:none;border-left:none;border-radius:0">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:10px">
-              <div style="width:38px;height:38px;border-radius:12px;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:18px">📋</div>
+              <div style="width:38px;height:38px;border-radius:12px;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:18px"><i class=ic-clipboard></i></div>
               <div><div style="font-size:13px;font-weight:800;color:#1E3A8A">ลากิจ</div><div style="font-size:11px;color:#2563EB;font-weight:600">Personal Leave</div></div>
             </div>
             <div style="background:#2563EB;color:#fff;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:800">3 วัน/ปี</div>
@@ -878,7 +894,7 @@
         <div class="lp-card" style="background:#FAF5FF;border:1px solid #C4B5FD;border-top:none;border-left:none;border-radius:0 0 14px 0">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:10px">
-              <div style="width:38px;height:38px;border-radius:12px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:18px">⚖️</div>
+              <div style="width:38px;height:38px;border-radius:12px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:18px"><i class=ic-scale></i></div>
               <div><div style="font-size:13px;font-weight:800;color:#4C1D95">ลาชดเชย</div><div style="font-size:11px;color:#7C3AED;font-weight:600">Compensatory Leave</div></div>
             </div>
             <div style="background:#7C3AED;color:#fff;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:800">ตามสะสม</div>
@@ -896,7 +912,7 @@
       <!-- Leave table tabs — segmented control -->
       <div class="ltab-group">
         <button id="ltab-all" onclick="setLeaveTableTab('all')" class="ltab ltab-active">ทั้งหมด</button>
-        <button id="ltab-approved" onclick="setLeaveTableTab('approved')" class="ltab">✅ อนุมัติแล้ว</button>
+        <button id="ltab-approved" onclick="setLeaveTableTab('approved')" class="ltab"><i class=ic-check-circle></i> อนุมัติแล้ว</button>
         <button id="ltab-pending" onclick="setLeaveTableTab('pending')" class="ltab">
           รออนุมัติ <span id="ltab-pending-count" style="display:none;background:#EF4444;color:#fff;font-size:10px;font-weight:700;border-radius:99px;padding:1px 7px;min-width:18px;text-align:center">0</span>
         </button>
@@ -914,7 +930,7 @@
         <div class="modal" style="max-width:680px;border-radius:16px;overflow:hidden;padding:0">
           <div style="background:#FAF5FF;padding:18px 24px;border-bottom:1px solid #EDE9FE;display:flex;align-items:center;justify-content:space-between">
             <div style="display:flex;align-items:center;gap:10px">
-              <div style="width:34px;height:34px;border-radius:10px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:18px">⚖️</div>
+              <div style="width:34px;height:34px;border-radius:10px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:18px"><i class=ic-scale></i></div>
               <div>
                 <div style="font-size:15px;font-weight:800;color:#4C1D95">คำขอลาชดเชย</div>
                 <div style="font-size:11px;color:#7C3AED">รออนุมัติจากหัวหน้า</div>
@@ -924,7 +940,7 @@
           </div>
           <!-- no-permission notice -->
           <div id="comp-noperm-notice" style="display:none;align-items:center;gap:10px;padding:12px 20px;background:#FFFBEB;border-bottom:1px solid #FDE68A">
-            <span style="font-size:18px">🔒</span>
+            <span style="font-size:18px"><i class=ic-lock></i></span>
             <span style="font-size:12px;color:#92400E">คุณไม่มีสิทธิ์อนุมัติ — กรุณาติดต่อ <strong id="comp-approver-role-label">ผู้มีอำนาจอนุมัติ</strong></span>
           </div>
           <div style="padding:0">
@@ -1123,12 +1139,12 @@
           </div>
           <!-- Pending retroactive panel (shown when there are pending items) -->
           <div id="retro-pending-panel" style="display:none;padding:12px 16px;background:#FEF3C7;border-bottom:1px solid #F59E0B">
-            <div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:8px">⏳ รออนุมัติบันทึกย้อนหลัง</div>
+            <div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:8px"><i class=ic-hourglass></i> รออนุมัติบันทึกย้อนหลัง</div>
             <div id="retro-pending-list"></div>
           </div>
           <!-- Manager approval panel -->
           <div id="retro-approve-panel" style="display:none;padding:12px 16px;background:#EFF6FF;border-bottom:1px solid #3B82F6">
-            <div style="font-size:12px;font-weight:700;color:#1D4ED8;margin-bottom:8px">📋 คำขอบันทึกย้อนหลัง (รออนุมัติ)</div>
+            <div style="font-size:12px;font-weight:700;color:#1D4ED8;margin-bottom:8px"><i class=ic-clipboard></i> คำขอบันทึกย้อนหลัง (รออนุมัติ)</div>
             <div id="retro-approve-list"></div>
           </div>
           <table>
@@ -1252,7 +1268,7 @@
         <!-- Attendance history -->
         <div>
           <div class="card card-p">
-            <div class="card-title" style="margin-bottom:14px">📅 <span data-i18n="attendance_history">ประวัติการลงเวลา</span></div>
+            <div class="card-title" style="margin-bottom:14px"><i class=ic-calendar></i> <span data-i18n="attendance_history">ประวัติการลงเวลา</span></div>
             <table class="table">
               <thead><tr><th data-i18n="date">วันที่</th><th data-i18n="check_in">เวลาเข้า</th><th data-i18n="check_out">เวลาออก</th><th data-i18n="hours">ชั่วโมง</th><th data-i18n="status">สถานะ</th></tr></thead>
               <tbody id="mr-att-tbody">
@@ -1265,7 +1281,7 @@
         <!-- Leave + OT history -->
         <div style="display:flex;flex-direction:column;gap:20px">
           <div class="card card-p">
-            <div class="card-title" style="margin-bottom:14px">🌴 <span data-i18n="leave_history">ประวัติการลา</span></div>
+            <div class="card-title" style="margin-bottom:14px"><i class=ic-sun></i> <span data-i18n="leave_history">ประวัติการลา</span></div>
             <table class="table">
               <thead><tr><th data-i18n="type">ประเภท</th><th data-i18n="date">วันที่</th><th data-i18n="days">วัน</th><th data-i18n="status">สถานะ</th><th></th></tr></thead>
               <tbody id="mr-leave-tbody">
@@ -1274,7 +1290,7 @@
             </table>
           </div>
           <div class="card card-p">
-            <div class="card-title" style="margin-bottom:14px">⏰ <span data-i18n="ot_history">ประวัติ OT</span></div>
+            <div class="card-title" style="margin-bottom:14px"><i class=ic-clock></i> <span data-i18n="ot_history">ประวัติ OT</span></div>
             <table class="table">
               <thead><tr><th data-i18n="date">วันที่</th><th data-i18n="time_range">ช่วงเวลา</th><th data-i18n="hours">ชั่วโมง</th><th data-i18n="status">สถานะ</th><th></th></tr></thead>
               <tbody id="mr-ot-tbody">
@@ -1302,7 +1318,7 @@
       <!-- Approval Chain Settings -->
       <div class="card card-p" style="margin-bottom:20px">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
-          <div style="width:36px;height:36px;border-radius:10px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:18px">⛓️</div>
+          <div style="width:36px;height:36px;border-radius:10px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:18px"><i class=ic-link></i></div>
           <div>
             <div class="card-title" style="margin-bottom:0">Approval Chain</div>
             <div style="font-size:12px;color:var(--text-muted)">กำหนดผู้มีอำนาจอนุมัติสำหรับแต่ละประเภทคำขอ</div>
@@ -1312,7 +1328,7 @@
           <!-- Leave -->
           <div style="border:1px solid #BBF7D0;border-radius:12px;padding:16px;background:#F0FDF4">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-              <span style="font-size:16px">🏖️</span>
+              <span style="font-size:16px"><i class=ic-sun></i></span>
               <span style="font-size:13px;font-weight:700;color:#065F46">วันลา (Leave)</span>
             </div>
             <div style="font-size:11px;color:#374151;margin-bottom:6px">ผู้อนุมัติ</div>
@@ -1326,7 +1342,7 @@
           <!-- OT -->
           <div style="border:1px solid #BFDBFE;border-radius:12px;padding:16px;background:#EFF6FF">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-              <span style="font-size:16px">⏰</span>
+              <span style="font-size:16px"><i class=ic-clock></i></span>
               <span style="font-size:13px;font-weight:700;color:#1E3A8A">ทำงานล่วงเวลา (OT)</span>
             </div>
             <div style="font-size:11px;color:#374151;margin-bottom:6px">ผู้อนุมัติ</div>
@@ -1340,7 +1356,7 @@
           <!-- Comp -->
           <div style="border:1px solid #C4B5FD;border-radius:12px;padding:16px;background:#FAF5FF">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
-              <span style="font-size:16px">⚖️</span>
+              <span style="font-size:16px"><i class=ic-scale></i></span>
               <span style="font-size:13px;font-weight:700;color:#4C1D95">ลาชดเชย (Compensatory)</span>
             </div>
             <div style="font-size:11px;color:#374151;margin-bottom:6px">ผู้อนุมัติ</div>
@@ -1358,7 +1374,7 @@
       <div class="card card-p" style="margin-bottom:20px" id="dept-mgmt-card">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
           <div style="display:flex;align-items:center;gap:10px">
-            <div style="width:36px;height:36px;border-radius:10px;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:18px">🏢</div>
+            <div style="width:36px;height:36px;border-radius:10px;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:18px"><i class=ic-building></i></div>
             <div>
               <div class="card-title" style="margin-bottom:0">จัดการแผนก</div>
               <div style="font-size:12px;color:var(--text-muted)">เพิ่มหรือลบแผนกที่แสดงในฟอร์มสมัครสมาชิก</div>
@@ -1386,7 +1402,7 @@
       <!-- Backup & Restore (admin only) -->
       <div class="card card-p" style="margin-top:20px" id="backup-card">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-          <div style="width:36px;height:36px;border-radius:10px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:18px">💾</div>
+          <div style="width:36px;height:36px;border-radius:10px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:18px"><i class=ic-save></i></div>
           <div>
             <div class="card-title" style="margin-bottom:0">สำรองข้อมูล (Backup)</div>
             <div style="font-size:12px;color:var(--text-muted)">บันทึกและกู้คืนข้อมูลผู้ใช้, วันลา, OT และการตั้งค่า</div>
@@ -1498,12 +1514,12 @@
 <div class="modal-overlay" id="modal-retro">
   <div class="modal" style="max-width:440px">
     <div class="modal-header">
-      <div class="modal-title">🕐 บันทึกเวลาย้อนหลัง</div>
+      <div class="modal-title"><i class=ic-clock></i> บันทึกเวลาย้อนหลัง</div>
       <button class="modal-close" onclick="closeModal('modal-retro')">✕</button>
     </div>
     <div class="modal-body">
       <div style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#92400E">
-        ⚠️ การบันทึกย้อนหลังต้องรอการอนุมัติจากหัวหน้า
+        <i class=ic-alert></i> การบันทึกย้อนหลังต้องรอการอนุมัติจากหัวหน้า
       </div>
       <div class="form-group">
         <label>วันที่ <span style="color:red">*</span></label>
@@ -1580,7 +1596,7 @@
   <div class="modal" style="max-width:460px">
     <button class="modal-close" onclick="closeModal('modal-comp-request')">✕</button>
     <div class="modal-title" style="display:flex;align-items:center;gap:8px">
-      <span style="width:30px;height:30px;border-radius:8px;background:#EDE9FE;display:inline-flex;align-items:center;justify-content:center;font-size:14px">⚖️</span>
+      <span style="width:30px;height:30px;border-radius:8px;background:#EDE9FE;display:inline-flex;align-items:center;justify-content:center;font-size:14px"><i class=ic-scale></i></span>
       <span style="color:#4C1D95">ขอเพิ่มวันลาชดเชย</span>
     </div>
     <div style="background:#F5F3FF;border:1px solid #C4B5FD;border-radius:8px;padding:10px 12px;font-size:12px;color:#5B21B6;margin-bottom:16px;line-height:1.6">
@@ -1613,29 +1629,29 @@
         <div id="ela-uid-label" style="font-size:11px;color:#6B7280"></div>
       </div>
     </div>
-    <div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:10px">📊 สรุปวันลาปัจจุบัน</div>
+    <div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:10px"><i class=ic-chart></i> สรุปวันลาปัจจุบัน</div>
     <div id="ela-balance-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px">
       <div style="background:#F3F4F6;border-radius:10px;padding:16px;text-align:center;color:#6B7280">กำลังโหลด...</div>
     </div>
-    <div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:10px">✏️ ปรับสิทธิ์วันลาพิเศษ (วันโบนัส)</div>
+    <div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:10px"><i class=ic-pencil></i> ปรับสิทธิ์วันลาพิเศษ (วันโบนัส)</div>
     <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:8px 12px;font-size:11px;color:#9A3412;margin-bottom:12px">
       ℹ️ ใส่จำนวนวันพิเศษที่ต้องการ<strong>เพิ่ม</strong>ให้พนักงานคนนี้ (นอกเหนือจากสิทธิ์ปกติ)
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
       <div class="form-group" style="margin:0">
-        <label style="font-size:11px;font-weight:600">🏖️ ลาพักร้อน (วันพิเศษ)</label>
+        <label style="font-size:11px;font-weight:600"><i class=ic-sun></i> ลาพักร้อน (วันพิเศษ)</label>
         <input type="number" id="ela-annual-bonus" min="0" max="365" step="0.5" placeholder="0" style="margin-top:4px">
       </div>
       <div class="form-group" style="margin:0">
-        <label style="font-size:11px;font-weight:600">🤒 ลาป่วย (วันพิเศษ)</label>
+        <label style="font-size:11px;font-weight:600"><i class=ic-thermometer></i> ลาป่วย (วันพิเศษ)</label>
         <input type="number" id="ela-sick-bonus" min="0" max="365" step="0.5" placeholder="0" style="margin-top:4px">
       </div>
       <div class="form-group" style="margin:0">
-        <label style="font-size:11px;font-weight:600">💼 ลากิจ (วันพิเศษ)</label>
+        <label style="font-size:11px;font-weight:600"><i class=ic-briefcase></i> ลากิจ (วันพิเศษ)</label>
         <input type="number" id="ela-casual-bonus" min="0" max="365" step="0.5" placeholder="0" style="margin-top:4px">
       </div>
       <div class="form-group" style="margin:0">
-        <label style="font-size:11px;font-weight:600">⚖️ วันลาชดเชย (ปรับยอด)</label>
+        <label style="font-size:11px;font-weight:600"><i class=ic-scale></i> วันลาชดเชย (ปรับยอด)</label>
         <input type="number" id="ela-comp-bonus" min="-999" max="999" step="0.5" placeholder="0" style="margin-top:4px">
       </div>
     </div>
@@ -1643,7 +1659,7 @@
     <div id="ela-error" style="color:#DC2626;font-size:12px;margin-bottom:8px;display:none"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
       <button class="btn btn-outline" onclick="document.getElementById('modal-emp-leave-admin').style.display='none'">ปิด</button>
-      <button class="btn btn-primary" id="ela-save-btn" onclick="saveEmpQuota()">💾 บันทึกสิทธิ์</button>
+      <button class="btn btn-primary" id="ela-save-btn" onclick="saveEmpQuota()"><i class=ic-save></i> บันทึกสิทธิ์</button>
     </div>
   </div>
 </div>
@@ -1658,10 +1674,10 @@
         <div class="chip lt-chip lt-annual selected" id="chip-annual" onclick="selectLeaveType(this,'Annual')">ลาพักร้อน</div>
         <div class="chip lt-chip lt-sick" onclick="selectLeaveType(this,'Sick')">ลาป่วย</div>
         <div class="chip lt-chip lt-casual" onclick="selectLeaveType(this,'Casual')">ลากิจ</div>
-        <div class="chip lt-chip lt-comp" onclick="selectLeaveType(this,'Compensatory')">⚖️ ลาชดเชย</div>
+        <div class="chip lt-chip lt-comp" onclick="selectLeaveType(this,'Compensatory')"><i class=ic-scale></i> ลาชดเชย</div>
       </div>
       <div id="leave-modal-probation-notice" style="display:none;background:#FEF3C7;border:0.5px solid #FDE68A;border-radius:8px;padding:8px 12px;font-size:12px;color:#92400E;margin-top:8px">
-        ⚠️ อยู่ในช่วงทดลองงาน — ยังไม่สามารถยื่นลาพักร้อนได้ ลาป่วย/ลากิจ/ลาชดเชยใช้ได้ตามปกติ
+        <i class=ic-alert></i> อยู่ในช่วงทดลองงาน — ยังไม่สามารถยื่นลาพักร้อนได้ ลาป่วย/ลากิจ/ลาชดเชยใช้ได้ตามปกติ
       </div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
@@ -1671,7 +1687,7 @@
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 10px">
       <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#374151;user-select:none">
         <input type="checkbox" id="leave-half-day" onchange="toggleHalfDay(this)" style="width:16px;height:16px;accent-color:#6366F1;cursor:pointer">
-        🌗 ลาครึ่งวัน
+        <i class=ic-half></i> ลาครึ่งวัน
       </label>
       <span id="leave-half-opts" style="display:none;gap:6px;flex-wrap:nowrap">
         <label class="half-opt"><input type="radio" name="leave-half" value="am" checked onchange="updateLeaveDaysPreview()"> ครึ่งเช้า</label>
@@ -1681,9 +1697,9 @@
     </div>
     <div class="form-group"><label>เหตุผลการลา</label><textarea id="leave-reason" rows="3" placeholder="อธิบายเหตุผลการลาโดยย่อ..."></textarea></div>
     <div class="form-group" id="leave-attach-group" style="display:none">
-      <label>🩺 ใบรับรองแพทย์ <span id="leave-attach-req" style="font-weight:400;color:var(--text-muted);font-size:12px">(ไม่บังคับ — บังคับเมื่อลา 3 วันขึ้นไป)</span></label>
+      <label><i class=ic-steth></i> ใบรับรองแพทย์ <span id="leave-attach-req" style="font-weight:400;color:var(--text-muted);font-size:12px">(ไม่บังคับ — บังคับเมื่อลา 3 วันขึ้นไป)</span></label>
       <label for="leave-attach" style="display:flex;align-items:center;gap:10px;border:1.5px dashed #FCA5A5;background:#FEF2F2;border-radius:10px;padding:12px 14px;cursor:pointer">
-        <span style="font-size:20px">📎</span>
+        <span style="font-size:20px"><i class=ic-clip></i></span>
         <span style="flex:1;min-width:0">
           <span id="leave-attach-name" style="display:block;font-size:13px;font-weight:600;color:#991B1B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">แตะเพื่อเลือกไฟล์หรือถ่ายรูป</span>
           <span style="display:block;font-size:11px;color:var(--text-muted)">รูปภาพ (ย่อขนาดอัตโนมัติ) หรือ PDF ไม่เกิน 5 MB</span>
@@ -1693,7 +1709,7 @@
       <input type="file" id="leave-attach" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" style="display:none" onchange="onLeaveAttachChange(this)">
     </div>
     <div id="leave-modal-balance" data-live="1" style="background:var(--green-light);border-radius:8px;padding:12px;font-size:12px;color:var(--ink);margin-bottom:16px">
-      📋 <strong>วันลาคงเหลือ:</strong> กำลังคำนวณ…
+      <i class=ic-clipboard></i> <strong>วันลาคงเหลือ:</strong> กำลังคำนวณ…
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
       <button class="btn btn-outline" onclick="closeModal('modal-leave')">ยกเลิก</button>
@@ -1739,13 +1755,21 @@
     <div class="modal-title">ยื่นขอทำงานล่วงเวลา (OT)</div>
 
     <div style="background:var(--green-light);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--ink);margin-bottom:18px;line-height:1.6">
-      📋 คำขอ OT ต้องได้รับ<strong>การอนุมัติจากผู้จัดการ</strong>ก่อนมีผล ระบบจะแจ้งเตือนเมื่อได้รับการตรวจสอบ
+      <i class=ic-clipboard></i> คำขอ OT ต้องได้รับ<strong>การอนุมัติจากผู้จัดการ</strong>ก่อนมีผล ระบบจะแจ้งเตือนเมื่อได้รับการตรวจสอบ
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
       <div class="form-group" style="grid-column:1/-1">
         <label>วันที่ทำ OT</label>
         <input type="date" id="ot-date" data-today="1">
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>ช่วงเวลา</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <label class="half-opt"><input type="radio" name="ot-span" value="custom" checked onchange="otSpan(this.value)"> กำหนดเวลาเอง</label>
+          <label class="half-opt"><input type="radio" name="ot-span" value="half" onchange="otSpan(this.value)"> ครึ่งวัน (4 ชม.)</label>
+          <label class="half-opt"><input type="radio" name="ot-span" value="full" onchange="otSpan(this.value)"> เต็มวัน (8 ชม.)</label>
+        </div>
       </div>
       <div class="form-group">
         <label>เวลาเริ่ม</label>
@@ -1768,7 +1792,7 @@
     </div>
 
     <div class="form-group">
-      <label>เหตุผล <span style="color:var(--red)">*</span></label>
+      <label>เหตุผล <span style="color:var(--text-muted);font-weight:400">(ไม่บังคับ)</span></label>
       <textarea id="ot-req-reason" rows="3" placeholder="อธิบายเหตุผลการทำ OT เช่น กำหนดส่งงาน, ส่งงานลูกค้า, แก้ไขด่วน..."></textarea>
     </div>
 
@@ -1817,10 +1841,10 @@
       <div id="perm-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
     </div>
     <div style="background:#FEF3C7;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400E;margin-bottom:16px">
-      ⚠ การเปลี่ยนสิทธิ์จะมีผลเมื่อเข้าสู่ระบบครั้งถัดไป
+      <i class=ic-alert></i> การเปลี่ยนสิทธิ์จะมีผลเมื่อเข้าสู่ระบบครั้งถัดไป
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
-      <button class="btn btn-outline" onclick="adminResetPassword()" style="margin-right:auto;color:#B45309;border-color:#FCD34D">🔑 รีเซ็ตรหัสผ่าน</button>
+      <button class="btn btn-outline" onclick="adminResetPassword()" style="margin-right:auto;color:#B45309;border-color:#FCD34D"><i class=ic-key></i> รีเซ็ตรหัสผ่าน</button>
       <button class="btn btn-outline" onclick="closeModal('modal-edit-perm')">ยกเลิก</button>
       <button class="btn btn-primary" onclick="savePermissions()">บันทึกการเปลี่ยนแปลง</button>
     </div>
@@ -1871,8 +1895,8 @@
     <div class="login-logo">
       <span class="login-logo-text">KHUMTONE <span style="color:#6B7280">Teams</span></span>
     </div>
-    <div class="login-title" id="signin-title">ยินดีต้อนรับ 👋</div>
-    <div class="login-sub" id="signin-sub">เข้าสู่ระบบบริหารทรัพยากรบุคคล</div>
+    <div class="login-title" id="signin-title">ยินดีต้อนรับ</div>
+    <div class="login-sub" id="signin-sub">พื้นที่ของทีมคุมโทน — ทุกคนคือส่วนสำคัญ</div>
     <div id="login-error" class="login-error" data-th="อีเมลหรือรหัสผ่านไม่ถูกต้อง" data-en="Incorrect email or password.">อีเมลหรือรหัสผ่านไม่ถูกต้อง</div>
     <div class="form-group">
       <label id="lbl-email">อีเมล</label>
@@ -2048,7 +2072,7 @@
 
     <!-- Step 1: Enter email -->
     <div id="forgot-step1">
-      <div class="login-title">ลืมรหัสผ่าน 🔑</div>
+      <div class="login-title">ลืมรหัสผ่าน <i class=ic-key></i></div>
       <div class="login-sub" style="margin-bottom:24px">กรอกอีเมลและเราจะส่งลิงก์รีเซ็ตให้คุณ</div>
       <div class="form-group">
         <label>อีเมล</label>
@@ -2067,7 +2091,7 @@
       <div style="width:72px;height:72px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px">
         <svg width="32" height="32" viewBox="0 0 24 24" stroke="var(--ink)" stroke-width="2" fill="none"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
-      <div class="login-title" style="font-size:20px">Check your inbox 📬</div>
+      <div class="login-title" style="font-size:20px">Check your inbox <i class=ic-inbox></i></div>
       <div style="font-size:13px;color:var(--text-muted);margin:12px 0 8px;line-height:1.6">
         We sent a password reset link to
       </div>
@@ -2092,7 +2116,7 @@
 <div id="modal-employment-edit" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.6);align-items:center;justify-content:center">
   <div style="background:#fff;border-radius:16px;padding:28px 32px;width:420px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <div style="font-size:16px;font-weight:700;color:#1a1a1a">✏️ แก้ไขข้อมูลการจ้างงาน</div>
+      <div style="font-size:16px;font-weight:700;color:#1a1a1a"><i class=ic-pencil></i> แก้ไขข้อมูลการจ้างงาน</div>
       <button onclick="document.getElementById('modal-employment-edit').style.display='none'" style="background:none;border:none;font-size:18px;cursor:pointer;color:#6b7280">✕</button>
     </div>
     <input type="hidden" id="ee-user-id">
@@ -2127,7 +2151,7 @@
     <div id="ee-error" style="display:none;background:#fee2e2;border-radius:8px;padding:10px 14px;font-size:13px;color:#b91c1c;margin-bottom:12px"></div>
     <div style="display:flex;gap:10px">
       <button onclick="document.getElementById('modal-employment-edit').style.display='none'" style="flex:1;background:#f3f4f6;color:#374151;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer">ยกเลิก</button>
-      <button id="ee-save-btn" onclick="saveEmploymentEdit()" style="flex:2;background:#059669;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">💾 บันทึก</button>
+      <button id="ee-save-btn" onclick="saveEmploymentEdit()" style="flex:2;background:#059669;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer"><i class=ic-save></i> บันทึก</button>
     </div>
   </div>
 </div>
@@ -2213,7 +2237,7 @@
     <div id="aee-error" style="display:none;background:#fee2e2;border-radius:8px;padding:10px 14px;font-size:13px;color:#b91c1c;margin-bottom:12px"></div>
     <div style="display:flex;gap:10px">
       <button onclick="document.getElementById('modal-admin-edit-emp').style.display='none'" style="flex:1;background:#f3f4f6;color:#374151;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer">ยกเลิก</button>
-      <button id="aee-save-btn" onclick="saveAdminEditEmp()" style="flex:2;background:#10b981;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">💾 บันทึก</button>
+      <button id="aee-save-btn" onclick="saveAdminEditEmp()" style="flex:2;background:#10b981;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer"><i class=ic-save></i> บันทึก</button>
     </div>
   </div>
 </div>
@@ -2229,7 +2253,7 @@
       </button>
     </div>
     <div style="text-align:center;margin-bottom:20px">
-      <div style="font-size:36px;margin-bottom:8px">👤</div>
+      <div style="font-size:36px;margin-bottom:8px"><i class=ic-user></i></div>
       <div id="pc-title" style="font-size:18px;font-weight:700;color:#1a1a1a;margin-bottom:4px">กรุณาเติมข้อมูลโปรไฟล์</div>
       <div id="pc-sub" style="font-size:12px;color:#6b7280">กรอกข้อมูลให้ครบก่อนเข้าใช้งาน — ไม่สามารถปิดได้จนกว่าจะบันทึก</div>
     </div>
@@ -2273,7 +2297,7 @@
     </div>
     <div id="pc-error" style="display:none;background:#fee2e2;border-radius:8px;padding:10px 14px;font-size:13px;color:#b91c1c;margin-bottom:12px"></div>
     <button id="pc-save-btn" onclick="saveProfileComplete()" style="width:100%;background:var(--green);color:#fff;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s" onmouseover="this.style.background='var(--green-dark)'" onmouseout="this.style.background='var(--green)'">
-      💾 บันทึกข้อมูล
+      <i class=ic-save></i> บันทึกข้อมูล
     </button>
   </div>
 </div>
@@ -2432,7 +2456,7 @@ function showProfileCompleteModal(editMode) {
   document.getElementById('pc-logout-btn').style.display = edit ? 'none' : 'flex';
   document.getElementById('pc-title').textContent = edit ? 'แก้ไขข้อมูลส่วนตัว' : 'กรุณาเติมข้อมูลโปรไฟล์';
   document.getElementById('pc-sub').textContent = edit ? 'แก้ไขแล้วกดบันทึก หรือกด ✕ เพื่อปิดโดยไม่บันทึก' : 'กรอกข้อมูลให้ครบก่อนเข้าใช้งาน — ไม่สามารถปิดได้จนกว่าจะบันทึก';
-  const btn = document.getElementById('pc-save-btn'); btn.disabled = false; btn.textContent = '💾 บันทึกข้อมูล';
+  const btn = document.getElementById('pc-save-btn'); btn.disabled = false; btn.innerHTML = '<i class=ic-save></i> บันทึกข้อมูล';
   document.getElementById('pc-error').style.display = 'none';
   const set = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
   set('pc-name',        u.name);
@@ -2488,7 +2512,7 @@ async function saveProfileComplete() {
     } catch(e) {}
     buildSidebar();
     document.getElementById('modal-profile-complete').style.display = 'none';
-    btn.disabled = false; btn.textContent = '💾 บันทึกข้อมูล';
+    btn.disabled = false; btn.innerHTML = '<i class=ic-save></i> บันทึกข้อมูล';
     showToast('บันทึกข้อมูลเรียบร้อยแล้ว ✓', 'success');
     // Refresh myrecords page if currently viewing it
     if (document.getElementById('view-myrecords')?.classList.contains('active')) renderMyRecords();
@@ -2496,7 +2520,7 @@ async function saveProfileComplete() {
     errEl.textContent = (result && result.error) || 'เกิดข้อผิดพลาด กรุณาลองใหม่';
     errEl.style.display = 'block';
     btn.disabled = false;
-    btn.textContent = '💾 บันทึกข้อมูล';
+    btn.innerHTML = '<i class=ic-save></i> บันทึกข้อมูล';
   }
 }
 
@@ -2522,7 +2546,7 @@ function openEditEmpModal(userId) {
   document.getElementById('aee-email').textContent = u.email || '';
   document.getElementById('aee-error').style.display = 'none';
   const btn = document.getElementById('aee-save-btn');
-  btn.disabled = false; btn.textContent = '💾 บันทึก';
+  btn.disabled = false; btn.innerHTML = '<i class=ic-save></i> บันทึก';
   document.getElementById('modal-admin-edit-emp').style.display = 'flex';
 }
 
@@ -2555,7 +2579,7 @@ async function saveAdminEditEmp() {
   if ((profileRes && profileRes.error) || (empRes && empRes.error)) {
     errEl.textContent = profileRes?.error || empRes?.error || 'เกิดข้อผิดพลาด';
     errEl.style.display = 'block';
-    btn.disabled = false; btn.textContent = '💾 บันทึก';
+    btn.disabled = false; btn.innerHTML = '<i class=ic-save></i> บันทึก';
     return;
   }
   // Refresh employee list
@@ -2623,10 +2647,10 @@ async function openEmpLeaveAdmin(userId) {
     </div>`;
   };
   document.getElementById('ela-balance-grid').innerHTML =
-    balCard('ลาพักร้อน','🏖️', usedAnnual, annualQ, '#059669') +
-    balCard('ลาป่วย','🤒', usedSick, sickQ, '#DC2626') +
-    balCard('ลากิจ','💼', usedCasual, casualQ, '#2563EB') +
-    balCard('ลาชดเชย','⚖️', compUsed, compQ, '#7C3AED');
+    balCard('ลาพักร้อน','<i class=ic-sun></i>', usedAnnual, annualQ, '#059669') +
+    balCard('ลาป่วย','<i class=ic-thermometer></i>', usedSick, sickQ, '#DC2626') +
+    balCard('ลากิจ','<i class=ic-briefcase></i>', usedCasual, casualQ, '#2563EB') +
+    balCard('ลาชดเชย','<i class=ic-scale></i>', compUsed, compQ, '#7C3AED');
 }
 
 async function saveEmpQuota() {
@@ -2647,7 +2671,7 @@ async function saveEmpQuota() {
     errEl.textContent = result?.error || 'เกิดข้อผิดพลาด';
     errEl.style.display = 'block';
   }
-  btn.disabled = false; btn.textContent = '💾 บันทึกสิทธิ์';
+  btn.disabled = false; btn.innerHTML = '<i class=ic-save></i> บันทึกสิทธิ์';
 }
 
 // ════════════ HALF-DAY LEAVE ════════════
@@ -2691,7 +2715,7 @@ async function saveEmploymentEdit() {
   errEl.style.display = 'none';
   btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
   const result = await apiCall('PUT', '/api/users/' + userId + '/employment', { start_date, contract_type, work_type });
-  btn.disabled = false; btn.textContent = '💾 บันทึก';
+  btn.disabled = false; btn.innerHTML = '<i class=ic-save></i> บันทึก';
   if (result && !result.error) {
     // Update currentUser if it's the same person
     if (currentUser && currentUser.id == userId) {
@@ -2726,8 +2750,10 @@ async function renderDashboard() {
       if (el('dash-perf-pct') && stats.totalEmployees > 0) {
         const rate = Math.round((stats.presentToday / stats.totalEmployees) * 10000) / 100;
         el('dash-perf-pct').textContent = rate + '%';
-        if (el('dash-perf-sub')) el('dash-perf-sub').textContent = `มาทำงาน ${stats.presentToday} / ${stats.totalEmployees} คน`;
+        if (el('dash-perf-sub')) el('dash-perf-sub').textContent = `มาทำงานวันนี้ ${stats.presentToday} / ${stats.totalEmployees} คน`;
       }
+      if (el('dash-new-month')) { const n = stats.newThisMonth || 0; el('dash-new-month').style.display = n ? '' : 'none'; el('dash-new-month').textContent = `↑ ${n} คนเดือนนี้`; }
+      loadPerfChart(+(el('dash-chart-year')?.value || 0));
     }
   }
   // Recent employees
@@ -2797,7 +2823,7 @@ function renderEmployees(list) {
       <td><span class="badge ${e.status==='Active'?'badge-green':e.status==='On Leave'?'badge-orange':'badge-gray'}">${e.status==='Active'?'ทำงานอยู่':e.status==='On Leave'?'กำลังลา':'ไม่ทำงาน'}</span>${_probBadge(e)}</td>
       <td style="white-space:nowrap;display:flex;gap:6px;align-items:center;padding:10px 12px">
         ${_canPassProb() && e._uid && isProbation(e).inProbation ? `<button class="btn" style="font-size:11px;padding:5px 12px;background:#111;color:#fff;border:none" onclick="setProbation(${e._uid},true,'${String(e.name).replace(/['"\\<>]/g,'')}')" title="ให้ผ่านทดลองงานตอนนี้ — ใช้ลาพักร้อนได้ทันที">✓ ผ่านโปร</button>` : ''}
-        ${isAdmin && e._uid ? `<button class="btn btn-primary" style="font-size:11px;padding:5px 12px" onclick="openEditEmpModal(${e._uid})">✏️ แก้ไข</button><button class="btn" style="font-size:11px;padding:5px 12px;background:#EDE9FE;color:#7C3AED;border:none" onclick="openEmpLeaveAdmin(${e._uid})">📋 วันลา</button>` : `<button class="btn btn-outline" style="font-size:11px;padding:5px 10px">ดู</button>`}
+        ${isAdmin && e._uid ? `<button class="btn btn-primary" style="font-size:11px;padding:5px 12px" onclick="openEditEmpModal(${e._uid})"><i class=ic-pencil></i> แก้ไข</button><button class="btn" style="font-size:11px;padding:5px 12px;background:#EDE9FE;color:#7C3AED;border:none" onclick="openEmpLeaveAdmin(${e._uid})"><i class=ic-clipboard></i> วันลา</button>` : `<button class="btn btn-outline" style="font-size:11px;padding:5px 10px">ดู</button>`}
       </td>
     </tr>`).join('');
 }
@@ -3040,13 +3066,13 @@ function leaveTab(tab) {
 }
 function leaveTypeBadge(type) {
   const map = {
-    'Annual':       { label:'ลาพักร้อน',         icon:'🏖️', bg:'#dcfce7', color:'#166534' },
-    'Sick':         { label:'ลาป่วย',             icon:'🤒',  bg:'#fef9c3', color:'#854d0e' },
-    'Casual':       { label:'ลากิจ',              icon:'💼',  bg:'#dbeafe', color:'#1e40af' },
-    'Compensatory': { label:'ลาชดเชย',            icon:'⚖️',  bg:'#ede9fe', color:'#6b21a8' },
-    'Comp':         { label:'ขอเพิ่มวันลาชดเชย', icon:'📅',  bg:'#fef3c7', color:'#92400e' },
+    'Annual':       { label:'ลาพักร้อน',         icon:'<i class=ic-sun></i>', bg:'#dcfce7', color:'#166534' },
+    'Sick':         { label:'ลาป่วย',             icon:'<i class=ic-thermometer></i>',  bg:'#fef9c3', color:'#854d0e' },
+    'Casual':       { label:'ลากิจ',              icon:'<i class=ic-briefcase></i>',  bg:'#dbeafe', color:'#1e40af' },
+    'Compensatory': { label:'ลาชดเชย',            icon:'<i class=ic-scale></i>',  bg:'#ede9fe', color:'#6b21a8' },
+    'Comp':         { label:'ขอเพิ่มวันลาชดเชย', icon:'<i class=ic-calendar></i>',  bg:'#fef3c7', color:'#92400e' },
   };
-  const m = map[type] || { label: type||'—', icon:'📋', bg:'#f3f4f6', color:'#374151' };
+  const m = map[type] || { label: type||'—', icon:'<i class=ic-clipboard></i>', bg:'#f3f4f6', color:'#374151' };
   return `<span style="display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:500;background:${m.bg};color:${m.color};white-space:nowrap"><span style="font-size:12px">${m.icon}</span>${m.label}</span>`;
 }
 
@@ -3106,7 +3132,7 @@ function showLeaveTableStatus(i) {
   const color = r.color || r.empColor || '#6366F1';
   showApprovalStatusGeneric({
     title: 'สถานะการอนุมัติวันลา',
-    details: [`📋 ${r.type}`, `📅 ${r.from}${r.to&&r.to!==r.from?' – '+r.to:''}`, `🗓️ ${r.days} วัน`, `📝 ${r.reason||'—'}`],
+    details: [`<i class=ic-clipboard></i> ${r.type}`, `<i class=ic-calendar></i> ${r.from}${r.to&&r.to!==r.from?' – '+r.to:''}`, `<i class=ic-calendar></i> ${r.days} วัน`, `<i class=ic-file></i> ${r.reason||'—'}`],
     empName: name, empInit: init, empColor: color,
     submitDate: r.from, status: r.status
   });
@@ -3119,7 +3145,7 @@ function showOtTableStatus(i) {
   const color = r.empColor || currentUser?.color || '#6366F1';
   showApprovalStatusGeneric({
     title: 'สถานะการอนุมัติ OT',
-    details: [`📅 ${r.date}`, `⏰ ${r.start||'—'} – ${r.end||'—'}`, `⌛ ${r.hours||'—'} ชม.`, `📋 ${r.type||'—'}`, `📝 ${r.reason||'—'}`],
+    details: [`<i class=ic-calendar></i> ${r.date}`, `<i class=ic-clock></i> ${r.start||'—'} – ${r.end||'—'}`, `<i class=ic-hourglass></i> ${r.hours||'—'} ชม.`, `<i class=ic-clipboard></i> ${r.type||'—'}`, `<i class=ic-file></i> ${r.reason||'—'}`],
     empName: name, empInit: init, empColor: color,
     submitDate: r.date, status: r.status || 'Pending'
   });
@@ -3200,7 +3226,7 @@ function applyAnnualProbationStyle(daysLeft, quota) {
   const lpEng = document.getElementById('annual-lp-eng');
   if (lpEng) lpEng.style.color = '#9CA3AF';
   const lpBadge = document.getElementById('annual-lp-badge');
-  if (lpBadge) { lpBadge.style.background = '#9CA3AF'; lpBadge.textContent = '🔒 ล็อค'; }
+  if (lpBadge) { lpBadge.style.background = '#9CA3AF'; lpBadge.innerHTML = '<i class=ic-lock></i> ล็อค'; }
   const lpBullets = document.getElementById('annual-lp-bullets');
   if (lpBullets) lpBullets.innerHTML = `
     <div class="lp-item" style="color:#6B7280"><span style="color:#9CA3AF">●</span><span>อยู่ระหว่างทดลองงาน 119 วัน</span></div>
@@ -3286,7 +3312,7 @@ function leaveModalPostOpen() {
   const ag = document.getElementById('leave-attach-group');
   if (ag) ag.style.display = (state.selectedLeaveType === 'Sick') ? 'block' : 'none';
   const b = document.getElementById('leave-modal-balance');
-  if (b) { const r = myLeaveRemaining(); b.innerHTML = `📋 <strong>วันลาคงเหลือ:</strong> ลาพักร้อน: ${r.Annual} วัน &nbsp;|&nbsp; ลาป่วย: ${r.Sick} วัน &nbsp;|&nbsp; ลากิจ: ${r.Casual} วัน`; }
+  if (b) { const r = myLeaveRemaining(); b.innerHTML = `<i class=ic-clipboard></i> <strong>วันลาคงเหลือ:</strong> ลาพักร้อน: ${r.Annual} วัน &nbsp;|&nbsp; ลาป่วย: ${r.Sick} วัน &nbsp;|&nbsp; ลากิจ: ${r.Casual} วัน`; }
 }
 function openLeaveModal() {
   openModal('modal-leave');
@@ -3664,7 +3690,7 @@ function updateCompTabCount() {
 // ── Notification popup ──
 let _notifPopupNav = null;
 function showNotifPopup(title, body, navPage) {
-  document.getElementById('notif-popup-title').textContent = title;
+  document.getElementById('notif-popup-title').textContent = String(title).replace(EMO_RE, '').trim();
   document.getElementById('notif-popup-body').textContent = body;
   _notifPopupNav = navPage;
   const el = document.getElementById('notif-popup');
@@ -3739,7 +3765,7 @@ function submitLeave() {
   renderLeave();
   const pending = leaveData.filter(r=>r.status==='Pending').length;
   updateLeavePendingBadge(pending);
-  showNotifPopup('คำขอวันลาใหม่ 📋', `${empName} ขอ${type} ${days} วัน (${from})`, 'leave');
+  showNotifPopup('คำขอวันลาใหม่ ', `${empName} ขอ${type} ${days} วัน (${from})`, 'leave');
 }
 function approvLeave(btn, st) {
   const row = btn.closest('.event-item');
@@ -3776,6 +3802,11 @@ async function loadHolidaysForMonth(yr, mo) {
 
 function renderCalendar() {
   const yr = state.calYear, mo = state.calMonth;
+  // Self-heal: if this year's holidays never loaded (e.g. the server was waking up), fetch them and redraw
+  if (typeof _holYearsLoaded !== 'undefined' && useApi && !_holYearsLoaded.has(yr) && !(window._holFetching || {})[yr]) {
+    window._holFetching = window._holFetching || {}; window._holFetching[yr] = true;
+    loadHolidaysYear(yr).finally(() => { window._holFetching[yr] = false; if (_holYearsLoaded.has(yr) && state.calYear === yr) renderCalendar(); });
+  }
   const label = new Date(yr, mo, 1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   document.getElementById('cal-month-label').textContent = label;
 
@@ -3841,8 +3872,8 @@ function renderCalendar() {
         : `<span class="cal-d-tag" style="background:#FEE2E2;color:#DC2626">รออนุมัติ</span>`;
     }
     const note = (calNotes[dateStr]||'');
-    const noteHtml = note ? `<span class="cal-d-note" title="${note}">📝 ${note}</span>` : '';
-    const apptHtml = apptDays.has(d) ? `<span class="cal-d-tag" style="background:#DBEAFE;color:#1D4ED8">📅</span>` : '';
+    const noteHtml = note ? `<span class="cal-d-note" title="${note}">${note}</span>` : '';
+    const apptHtml = apptDays.has(d) ? `<span class="cal-d-tag" style="background:#DBEAFE;color:#1D4ED8"><i class=ic-calendar></i></span>` : '';
     cells += `<div class="cal-day ${cls} ${extraCls}" onclick="selectDay(${d},'${dateStr}')" ${holidayTip}>
       <span class="cal-d-num">${d}</span>${cellTag}${apptHtml}${noteHtml}
     </div>`;
@@ -3911,7 +3942,7 @@ function openDayModal(d, dateStr) {
 
   document.getElementById('day-modal-title').textContent = label;
   document.getElementById('day-modal-holiday').innerHTML = holiday
-    ? `<div style="background:#DCFCE7;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;font-size:12px;color:#059669;font-weight:600">🏖️ ${holiday.name}</div>` : '';
+    ? `<div style="background:#DCFCE7;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;font-size:12px;color:#059669;font-weight:600"><i class=ic-sun></i> ${holiday.name}</div>` : '';
   document.getElementById('day-modal-events').innerHTML = evts.length
     ? evts.map(e=>`<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
         <span style="font-size:11px;color:var(--text-muted);min-width:44px">${e.start}</span>
@@ -4090,14 +4121,14 @@ function renderYearView() {
   const totalLeave    = leaveDaySet.size;
   const summaryHtml = `
     <div class="card card-p">
-      <div class="card-title" style="margin-bottom:12px">📊 สรุปปี ${yr}</div>
+      <div class="card-title" style="margin-bottom:12px"><i class=ic-chart></i> สรุปปี ${yr}</div>
       <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
         <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">วันหยุดราชการ</span><span class="badge badge-red">${totalHolidays} วัน</span></div>
         <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">${isManager?'วันลาในทีม':'วันลาของฉัน'}</span><span class="badge badge-orange">${totalLeave} วัน</span></div>
       </div>
     </div>
     <div class="card card-p" style="flex:1;overflow-y:auto;max-height:460px">
-      <div class="card-title" style="margin-bottom:12px">🎌 วันหยุดราชการทั้งปี</div>
+      <div class="card-title" style="margin-bottom:12px"><i class=ic-flag></i> วันหยุดราชการทั้งปี</div>
       ${yearHolidays.length ? yearHolidays.map(h=>`
         <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px">
           <span style="display:flex;align-items:center;gap:6px">
@@ -4143,7 +4174,7 @@ function addAppointment() {
 function renderInbox() {
   const list = document.getElementById('inbox-list');
   if (!messages.length) {
-    list.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--text-muted)"><div style="font-size:32px;margin-bottom:10px">📭</div><div style="font-size:13px">ยังไม่มีข้อความในกล่องจดหมาย</div></div>`;
+    list.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--text-muted)"><div style="font-size:32px;margin-bottom:10px"><i class=ic-inbox></i></div><div style="font-size:13px">ยังไม่มีข้อความในกล่องจดหมาย</div></div>`;
     return;
   }
   list.innerHTML = messages.map((m,i)=>`
@@ -4156,7 +4187,7 @@ function renderInbox() {
         </div>
         ${m.unread?'<div style="width:7px;height:7px;background:var(--ink);border-radius:50%"></div>':''}
       </div>
-      <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.subject}</div>
+      <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${emo2ic(m.subject)}</div>
     </div>`).join('');
 }
 function openMsg(i) {
@@ -4165,7 +4196,7 @@ function openMsg(i) {
   if (currentUser) saveUserInbox(currentUser.email);
   document.getElementById('inbox-content').innerHTML = `
     <div class="card-header" style="margin-bottom:16px">
-      <h3 style="font-size:16px;font-weight:700">${m.subject}</h3>
+      <h3 style="font-size:16px;font-weight:700">${emo2ic(m.subject)}</h3>
       <span style="font-size:12px;color:var(--text-muted)">${m.time}</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
@@ -4193,6 +4224,7 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 
 async function openOTModal() {
   openModal('modal-ot-request');
+  { const c = document.querySelector('input[name="ot-span"][value="custom"]'); if (c) c.checked = true; updateOTPreview && updateOTPreview(); }
   // Load approvers from API
   try {
     const users = await apiCall('GET','/api/approvers');
@@ -4218,33 +4250,30 @@ function selectChip(el) {
 // ════════════ TOAST ════════════
 function showToast(msg, type='') {
   const t = document.getElementById('toast');
-  t.textContent = (type==='success'?'✓ ':'⚠ ') + msg;
+  t.textContent = (type==='success'?'✓ ':'') + msg;
   t.className = type ? `show ${type}` : 'show';
   setTimeout(()=>t.className='',2800);
 }
 
 // ════════════ CHART ════════════
-function initChart() {
-  if (typeof Chart === 'undefined') return; // chart library blocked/offline — skip the chart, keep the page working
+let _perfChart = null;
+function initChart() { /* drawn from real data by loadPerfChart() when the dashboard loads */ }
+async function loadPerfChart(offset) {
+  if (typeof Chart === 'undefined' || !useApi) return;
   const cv = document.getElementById('perfChart'); const ctx = cv && cv.getContext && cv.getContext('2d'); if (!ctx) return;
-  new Chart(ctx, {
+  const year = new Date().getFullYear() + (offset || 0);
+  const r = await apiCall('GET', '/api/stats/attendance?year=' + year);
+  if (!r || !Array.isArray(r.months)) return;
+  const thisMonth = new Date().getMonth() + 1, isNow = year === new Date().getFullYear();
+  const data = r.months.map(m => (isNow && m.month > thisMonth) ? null : m.rate);
+  if (_perfChart) _perfChart.destroy();
+  _perfChart = new Chart(ctx, {
     type: 'line',
-    data: {
-      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-      datasets: [{
-        data:[78,82,79,85,88,87,83,90,86,89,92,87],
-        borderColor:'#111111', borderWidth:2.5, fill:true,
-        backgroundColor:'rgba(17,17,17,0.06)', tension:.4, pointRadius:0,
-      }]
-    },
-    options: {
-      plugins:{legend:{display:false}},
-      scales:{
-        x:{grid:{display:false},ticks:{font:{size:10},color:'#9CA3AF'}},
-        y:{display:false,min:60,max:100}
-      },
-      interaction:{mode:'index',intersect:false}
-    }
+    data: { labels: ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],
+      datasets: [{ data, borderColor:'#111111', borderWidth:2.5, fill:true, backgroundColor:'rgba(17,17,17,0.06)', tension:.35, pointRadius:3, pointBackgroundColor:'#111', spanGaps:false }] },
+    options: { plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c => { const m = r.months[c.dataIndex]; return m.rate == null ? 'ไม่มีข้อมูล' : `มาทำงาน ${m.rate}% (${m.present}/${m.expected} วัน-คน)`; } } } },
+      scales:{ x:{grid:{display:false},ticks:{font:{size:10},color:'#9CA3AF'}}, y:{display:true,min:0,max:100,ticks:{font:{size:10},color:'#9CA3AF',callback:v=>v+'%'},grid:{color:'#F3F4F6'}} },
+      interaction:{mode:'index',intersect:false} }
   });
 }
 
@@ -4317,7 +4346,7 @@ function renderDeptChips() {
   const depts = getDepts();
   container.innerHTML = depts.map((d,i) => `
     <div style="display:inline-flex;align-items:center;gap:6px;background:#DBEAFE;border:1px solid #BFDBFE;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;color:#1E40AF">
-      <span>🏢</span><span>${d}</span>
+      <span><i class=ic-building></i></span><span>${d}</span>
       <button onclick="removeDepartment(${i})" style="background:none;border:none;cursor:pointer;color:#1E40AF;font-size:14px;line-height:1;padding:0 0 0 4px;opacity:.7" title="ลบ">×</button>
     </div>`).join('');
 }
@@ -4820,7 +4849,7 @@ function sendReset() {
 let _loginLang = 'th'; // independent from app language
 const LOGIN_STRINGS = {
   th: {
-    title: 'ยินดีต้อนรับ 👋', sub: 'เข้าสู่ระบบบริหารทรัพยากรบุคคล',
+    title: 'ยินดีต้อนรับ', sub: 'พื้นที่ของทีมคุมโทน — ทุกคนคือส่วนสำคัญ',
     email: 'อีเมล', password: 'รหัสผ่าน', passph: 'กรอกรหัสผ่าน',
     remember: 'จดจำฉัน', forgot: 'ลืมรหัสผ่าน?', btn: 'เข้าสู่ระบบ',
     noAccount: 'ยังไม่มีบัญชี?', signup: 'สมัครสมาชิก',
@@ -4829,7 +4858,7 @@ const LOGIN_STRINGS = {
     toggle: 'EN'
   },
   en: {
-    title: 'Welcome back 👋', sub: 'Sign in to your HR workspace',
+    title: 'Welcome back', sub: 'Home of Team KHUMTONE — where everyone matters',
     email: 'Email Address', password: 'Password', passph: 'Enter your password',
     remember: 'Remember me', forgot: 'Forgot password?', btn: 'Sign In',
     noAccount: "Don't have an account?", signup: 'Sign Up',
@@ -4892,7 +4921,7 @@ function doLogin() {
       const h = new Date().getHours();
       const greetWord = t(h < 12 ? 'good_morning' : h < 18 ? 'good_afternoon' : 'good_evening');
       const dg = document.getElementById('dash-greeting');
-      if(dg) dg.textContent = greetWord + ', ' + user.name.split(' ')[0] + ' 👋';
+      if(dg) dg.textContent = greetWord + ', ' + user.name.split(' ')[0];
       // Navigate to first allowed page
       const firstPage = user.permissions[0] || 'checkin';
       nav(firstPage);
@@ -5186,7 +5215,6 @@ function submitOTRequest() {
   const end    = document.getElementById('ot-end').value;
   const type   = document.getElementById('ot-req-type').value;
   const reason = document.getElementById('ot-req-reason').value.trim();
-  if(!reason) { showToast('Please enter a reason','error'); return; }
 
   const [sh, sm] = start.split(':').map(Number);
   const [eh, em] = end.split(':').map(Number);
@@ -5204,7 +5232,7 @@ function submitOTRequest() {
   });
   closeModal('modal-ot-request');
   renderOT();
-  showNotifPopup('คำขอ OT ใหม่ ⏰', `${currentUser?.name||'พนักงาน'} ขอทำงานล่วงเวลา — รออนุมัติ`, 'ot');
+  showNotifPopup('คำขอ OT ใหม่ ', `${currentUser?.name||'พนักงาน'} ขอทำงานล่วงเวลา — รออนุมัติ`, 'ot');
 }
 
 // Update OT hours preview in modal
@@ -5226,9 +5254,23 @@ function updateOTPreview() {
   const e = document.getElementById('ot-end')?.value;
   if(!s||!e) return;
   const [sh,sm]=s.split(':').map(Number), [eh,em]=e.split(':').map(Number);
-  const mins = (eh*60+em)-(sh*60+sm);
+  const mins = _otMins(s, e);
   const preview = document.getElementById('ot-hours-val');
-  if(preview) preview.textContent = mins>0 ? `${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m` : '—';
+  const full = document.querySelector('input[name="ot-span"]:checked')?.value === 'full';
+  if(preview) preview.textContent = mins>0 ? `${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m${full ? ' (หักพักเที่ยง 1 ชม.)' : ''}` : '—';
+}
+// OT time presets: half day 09:00–13:00 (4h) · full day 09:00–18:00 minus a 1-hour lunch (8h)
+function _otMins(s, e) {
+  const [sh,sm]=s.split(':').map(Number), [eh,em]=e.split(':').map(Number);
+  let m = (eh*60+em)-(sh*60+sm);
+  if (document.querySelector('input[name="ot-span"]:checked')?.value === 'full' && m > 300) m -= 60;
+  return m;
+}
+function otSpan(v) {
+  const s = document.getElementById('ot-start'), e = document.getElementById('ot-end');
+  if (v === 'half') { s.value = '09:00'; e.value = '13:00'; }
+  else if (v === 'full') { s.value = '09:00'; e.value = '18:00'; }
+  updateOTPreview();
 }
 
 // ════════════ OT STATE (checkin page - removed) ════════════
@@ -5244,7 +5286,7 @@ function toggleOT() {
     // Start OT
     otState.active = true;
     otState.startTime = Date.now();
-    btn.textContent = '⏹ End OT';
+    btn.innerHTML = '<i class=ic-stop></i> End OT';
     btn.style.background = 'rgba(239,68,68,.3)';
     btn.style.borderColor = 'rgba(239,68,68,.7)';
     card.style.display = 'block';
@@ -5261,7 +5303,7 @@ function toggleOT() {
     const type = document.getElementById('ot-type').value;
     otState.active = false;
     otState.startTime = null;
-    btn.textContent = '🕐 Start OT';
+    btn.innerHTML = '<i class=ic-clock></i> Start OT';
     btn.style.background = 'rgba(255,255,255,.15)';
     btn.style.borderColor = 'rgba(255,255,255,.5)';
     card.style.display = 'none';
@@ -5388,7 +5430,7 @@ function renderRetroPending(list) {
   panel.style.display = 'block';
   listEl.innerHTML = list.map(r => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px">
-      <span>📅 ${r.date} — เข้า ${r.check_in||'—'} ออก ${r.check_out||'—'}</span>
+      <span><i class=ic-calendar></i> ${r.date} — เข้า ${r.check_in||'—'} ออก ${r.check_out||'—'}</span>
       <span class="badge badge-orange">รออนุมัติ</span>
     </div>`).join('');
 }
@@ -5403,7 +5445,7 @@ function renderRetroApprove(list) {
     <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12px;border-bottom:1px solid #BFDBFE;gap:8px">
       <div>
         <div style="font-weight:700">${r.emp_name}</div>
-        <div style="color:#374151">📅 ${r.date} — เข้า ${r.check_in||'—'} ออก ${r.check_out||'—'}</div>
+        <div style="color:#374151"><i class=ic-calendar></i> ${r.date} — เข้า ${r.check_in||'—'} ออก ${r.check_out||'—'}</div>
         <div style="color:#6B7280;font-size:11px">เหตุผล: ${r.retro_reason||'—'}</div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0">
@@ -5417,7 +5459,7 @@ async function approveRetro(id, status) {
   if (!useApi) { showToast('ต้องการ backend','error'); return; }
   const res = await apiCall('PUT', `/api/attendance/retroactive/${id}/status`, { status });
   if (!res || res.error) { showToast(res?.error||'Error','error'); return; }
-  showToast(status==='Approved' ? '✅ อนุมัติแล้ว' : '❌ ไม่อนุมัติ', 'success');
+  showToast(status==='Approved' ? 'อนุมัติแล้ว' : 'ไม่อนุมัติ', 'success');
   loadRetroRequests();
 }
 
@@ -5438,7 +5480,7 @@ function toggleCheckinPage() {
     document.getElementById('ci-ot-card').style.display='none';
     // Reset OT button style
     const otBtn = document.getElementById('ci-ot-btn');
-    otBtn.textContent='🕐 Start OT';
+    otBtn.innerHTML='<i class=ic-clock></i> Start OT';
     otBtn.style.background='rgba(255,255,255,.15)';
     otBtn.style.borderColor='rgba(255,255,255,.5)';
     renderCheckinWeek();
@@ -5450,7 +5492,7 @@ setInterval(()=>{
   const el=document.getElementById('ci-clock'); if(el) el.textContent=t;
   const h=new Date().getHours();
   const g=document.getElementById('ci-greeting');
-  if(g) g.textContent = h < 12 ? 'Good morning ☀️' : h < 18 ? 'Good afternoon 🌤' : 'Good evening 🌙';
+  if(g) g.textContent = h < 12 ? 'Good morning ' : h < 18 ? 'Good afternoon ' : 'Good evening ';
   const dd=document.getElementById('ci-date');
   if(dd) dd.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   if(state.checkedIn && state.checkInTime) {
@@ -5728,7 +5770,7 @@ async function renderMyRecords() {
     if (!existingBtn) {
       const editBtn = document.createElement('button');
       editBtn.className = 'mr-edit-btn';
-      editBtn.innerHTML = '✏️ แก้ไขข้อมูล';
+      editBtn.innerHTML = '<i class=ic-pencil></i> แก้ไขข้อมูล';
       editBtn.style.cssText = 'float:right;background:none;border:1px solid var(--ink);color:var(--ink);border-radius:8px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer;margin-top:-4px';
       editBtn.onclick = () => showProfileCompleteModal(true);
       piCard.querySelector('[style*="ข้อมูลส่วนตัว"]')?.before(editBtn) || piCard.prepend(editBtn);
@@ -5776,7 +5818,7 @@ async function renderMyRecords() {
     // Admin-edit button for employment fields
     const isAdmin = currentUser && ['admin','hr_manager'].includes(currentUser.role);
     const adminEditBtn = isAdmin
-      ? `<button onclick="showEmploymentEditModal('${u.id}')" style="float:right;background:none;border:1px solid #059669;color:#059669;border-radius:8px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer;margin-top:-4px">✏️ แก้ไข (Admin)</button>`
+      ? `<button onclick="showEmploymentEditModal('${u.id}')" style="float:right;background:none;border:1px solid #059669;color:#059669;border-radius:8px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer;margin-top:-4px"><i class=ic-pencil></i> แก้ไข (Admin)</button>`
       : '';
     eiEl.innerHTML = adminEditBtn + [
       infoRow('ตำแหน่ง',      u.position,         ICONS.briefcase),
@@ -5902,8 +5944,8 @@ function showApprovalStatus(type, idx) {
   showApprovalStatusGeneric({
     title: type === 'leave' ? 'สถานะการอนุมัติวันลา' : 'สถานะการอนุมัติ OT',
     details: type === 'leave'
-      ? [`📋 ${r.type}`, `📅 ${r.from}${r.to&&r.to!==r.from?' – '+r.to:''}`, `🗓️ ${r.days} วัน`]
-      : [`📅 ${r.date}`, `⏰ ${r.start||'—'} – ${r.end||'—'}`, `⌛ ${r.hours||'—'} ชม.`],
+      ? [`<i class=ic-clipboard></i> ${r.type}`, `<i class=ic-calendar></i> ${r.from}${r.to&&r.to!==r.from?' – '+r.to:''}`, `<i class=ic-calendar></i> ${r.days} วัน`]
+      : [`<i class=ic-calendar></i> ${r.date}`, `<i class=ic-clock></i> ${r.start||'—'} – ${r.end||'—'}`, `<i class=ic-hourglass></i> ${r.hours||'—'} ชม.`],
     empName: u.name, empInit: u.init||(u.name.split(' ').map(w=>w[0]).join('').slice(0,2)),
     empColor: u.color||'#3B82F6',
     submitDate: r.submittedDate || r.from || r.date || '',
@@ -5999,7 +6041,7 @@ if (window.HRIS_ENV && window.HRIS_ENV !== 'production') {
   const _envBar = () => {
     if (document.getElementById('env-banner')) return;
     const b = document.createElement('div'); b.id = 'env-banner';
-    b.textContent = window.HRIS_ENV === 'staging' ? '🧪 STAGING — ระบบทดสอบ · ข้อมูลในนี้ไม่ใช่ของจริง และไม่กระทบระบบจริง' : '💻 LOCAL — ระบบทดสอบในเครื่อง';
+    b.textContent = window.HRIS_ENV === 'staging' ? 'STAGING — ระบบทดสอบ · ข้อมูลในนี้ไม่ใช่ของจริง และไม่กระทบระบบจริง' : 'LOCAL — ระบบทดสอบในเครื่อง';
     b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:100000;background:#F59E0B;color:#1A1A2E;text-align:center;font:700 12px "Segoe UI",sans-serif;padding:4px 8px;pointer-events:none;opacity:.95';
     document.body.appendChild(b); document.title = '[' + window.HRIS_ENV.toUpperCase() + '] ' + document.title.replace(/^\[\w+\] /, '');
   };
@@ -6041,7 +6083,7 @@ if (window.HRIS_ENV === 'staging') {
           '<span style="font-size:11px;color:#6B7280">' + String(u.department || u.email).replace(/</g, '&lt;') + '</span></span></button>').join('');
     }).join('');
     wrap.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:380px;width:100%;max-height:80vh;overflow:auto;padding:18px 18px 12px;box-shadow:0 20px 50px rgba(0,0,0,.25)">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">🧪 สลับผู้ใช้ทดสอบ</b>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">สลับผู้ใช้ทดสอบ</b>' +
       '<button onclick="document.getElementById(\'demo-sw\').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#6B7280">×</button></div>' +
       '<div style="font-size:12px;color:#6B7280;margin-top:4px">เลือกคนที่ต้องการทดสอบ ไม่ต้องใส่รหัสผ่าน (เฉพาะระบบทดสอบ)</div>' + groups + '</div>';
     wrap.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => demoLoginAs(b.dataset.uid));
@@ -6050,7 +6092,7 @@ if (window.HRIS_ENV === 'staging') {
   const _demoUI = () => {
     // Floating "switch user" pill (always available on staging)
     if (!document.getElementById('demo-pill')) {
-      const p = document.createElement('button'); p.id = 'demo-pill'; p.textContent = '🧪 สลับผู้ใช้';
+      const p = document.createElement('button'); p.id = 'demo-pill'; p.textContent = 'สลับผู้ใช้';
       p.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;background:#F59E0B;color:#1A1A2E;border:none;border-radius:99px;padding:7px 14px;font:700 12px sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)';
       p.onclick = openDemoSwitcher; document.body.appendChild(p);
     }
@@ -6059,7 +6101,7 @@ if (window.HRIS_ENV === 'staging') {
     if (btn && !document.getElementById('demo-quick')) {
       const q = document.createElement('div'); q.id = 'demo-quick';
       q.style.cssText = 'margin:0 0 14px;padding:12px;border:1px dashed #F59E0B;background:#FFFBEB;border-radius:12px';
-      q.innerHTML = '<div style="font:700 12px sans-serif;color:#92400E;margin-bottom:8px">🧪 ระบบทดสอบ — เข้าใช้งานได้ทันที ไม่ต้องล็อกอิน</div>' +
+      q.innerHTML = '<div style="font:700 12px sans-serif;color:#92400E;margin-bottom:8px">ระบบทดสอบ — เข้าใช้งานได้ทันที ไม่ต้องล็อกอิน</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
         ['admin', 'manager', 'employee'].map(r => '<button type="button" onclick="demoLoginAs(null,\'' + r + '\')" data-role="' + r + '" style="flex:1;min-width:90px;padding:8px;border-radius:8px;border:1px solid #FCD34D;background:#fff;font:600 12px sans-serif;cursor:pointer">' + ROLE_TH[r] + '</button>').join('') +
         '</div><button type="button" onclick="openDemoSwitcher()" style="margin-top:8px;width:100%;padding:7px;border:none;background:none;color:#92400E;font:600 12px sans-serif;text-decoration:underline;cursor:pointer">เลือกผู้ใช้รายคน</button>';
@@ -6153,7 +6195,7 @@ async function handleGoogleCredential(response) {
     applyLang();
     const h = new Date().getHours();
     const dg = document.getElementById('dash-greeting');
-    if(dg) dg.textContent = t(h<12?'good_morning':h<18?'good_afternoon':'good_evening') + ', ' + currentUser.name.split(' ')[0] + ' 👋';
+    if(dg) dg.textContent = t(h<12?'good_morning':h<18?'good_afternoon':'good_evening') + ', ' + currentUser.name.split(' ')[0];
     nav(currentUser.permissions[0] || 'checkin');
     startNavBadgePolling();
     loadTodayCheckin();
@@ -6212,7 +6254,7 @@ doLogin = async function() {
     applyLang();
     const h = new Date().getHours();
     const dg = document.getElementById('dash-greeting');
-    if(dg) dg.textContent = t(h<12?'good_morning':h<18?'good_afternoon':'good_evening') + ', ' + result.user.name.split(' ')[0] + ' 👋';
+    if(dg) dg.textContent = t(h<12?'good_morning':h<18?'good_afternoon':'good_evening') + ', ' + result.user.name.split(' ')[0];
     try { localStorage.setItem('hris_session', JSON.stringify({email, token: result.token})); } catch(e){}
     nav(result.user.permissions[0] || 'checkin');
     loadTodayCheckin();
@@ -6257,7 +6299,7 @@ doSignUp = async function() {
     applyLang();
     const h = new Date().getHours();
     const dg = document.getElementById('dash-greeting');
-    if(dg) dg.textContent = t(h<12?'good_morning':h<18?'good_afternoon':'good_evening') + ', ' + currentUser.name.split(' ')[0] + ' 👋';
+    if(dg) dg.textContent = t(h<12?'good_morning':h<18?'good_afternoon':'good_evening') + ', ' + currentUser.name.split(' ')[0];
     nav(currentUser.permissions[0] || 'checkin');
     startNavBadgePolling();
     loadTodayCheckin();
@@ -6409,8 +6451,8 @@ renderLeave = async function() {
       <td><div style="display:flex;align-items:center;gap:8px"><div class="emp-avatar" style="background:${r.emp_color||'#6B7280'};width:28px;height:28px;font-size:10px">${r.emp_init||'?'}</div>${r.emp_name||'—'}</div></td>
       <td>${leaveTypeBadge(r.type)}</td>
       <td>${r.from_date}</td><td>${r.to_date}</td>
-      <td style="font-weight:700;white-space:nowrap">${r.days} วัน${r.half?`<div style="font-size:11px;font-weight:600;color:#6366F1">${r.half==='pm'?'🌇 ครึ่งบ่าย':'🌅 ครึ่งเช้า'}</div>`:''}</td>
-      <td style="color:var(--text-muted);font-size:12px">${r.reason||'—'}${r.has_attachment?`<br><button onclick="viewLeaveAttachment(${r.id})" style="margin-top:4px;background:#FEF2F2;border:1px solid #FECACA;border-radius:99px;padding:2px 8px;cursor:pointer;color:#B91C1C;font-size:11px;font-weight:600">📎 ใบรับรองแพทย์</button>`:''}</td>
+      <td style="font-weight:700;white-space:nowrap">${r.days} วัน${r.half?`<div style="font-size:11px;font-weight:600;color:#6366F1">${r.half==='pm'?'<i class=ic-sunset></i> ครึ่งบ่าย':'<i class=ic-sunrise></i> ครึ่งเช้า'}</div>`:''}</td>
+      <td style="color:var(--text-muted);font-size:12px">${r.reason||'—'}${r.has_attachment?`<br><button onclick="viewLeaveAttachment(${r.id})" style="margin-top:4px;background:#FEF2F2;border:1px solid #FECACA;border-radius:99px;padding:2px 8px;cursor:pointer;color:#B91C1C;font-size:11px;font-weight:600"><i class=ic-clip></i> ใบรับรองแพทย์</button>`:''}</td>
       <td><span class="badge ${sc[r.status]}">${stTh[r.status]||r.status}</span></td>
       <td>
         <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">
@@ -6419,7 +6461,7 @@ renderLeave = async function() {
           <button onclick="approveLeaveApi(${r.id},'Approved')" style="background:#DCFCE7;border:none;border-radius:5px;padding:4px 8px;cursor:pointer;color:#16A34A;font-size:11px;font-weight:700">✓</button>
           <button onclick="approveLeaveApi(${r.id},'Rejected')" style="background:#FEE2E2;border:none;border-radius:5px;padding:4px 8px;cursor:pointer;color:#DC2626;font-size:11px;font-weight:700">✕</button>`:''}
           ${r.status==='Pending' && (r.user_id===currentUser?.id || isManager)?`
-          <button onclick="openLeaveEdit(${r.id})" style="background:#fff;border:1px solid #D1D5DB;border-radius:99px;padding:4px 10px;cursor:pointer;color:#111;font-size:11px;font-weight:700">✏️ แก้ไข</button>`:''}
+          <button onclick="openLeaveEdit(${r.id})" style="background:#fff;border:1px solid #D1D5DB;border-radius:99px;padding:4px 10px;cursor:pointer;color:#111;font-size:11px;font-weight:700"><i class=ic-pencil></i> แก้ไข</button>`:''}
           ${r.user_id===currentUser?.id && (r.status==='Pending' || (r.status==='Approved' && r.from_date > localISODate()))?`
           <button onclick="cancelLeaveApi(${r.id})" style="background:#FEF3C7;border:1px solid #FCD34D;border-radius:99px;padding:4px 10px;cursor:pointer;color:#92400E;font-size:11px;font-weight:700">ยกเลิก</button>`:''}
         </div>
@@ -6448,14 +6490,16 @@ async function adminResetPassword(){
 
 // ── Edit a pending leave request (owner or HR/admin) ──
 function openLeaveEdit(id){
-  const r=(window._leaveRowsRaw||[]).find(x=>x.id===id); if(!r){showToast('ไม่พบคำขอ','error');return;}
+  let r=(window._leaveRowsRaw||[]).find(x=>x.id===id); if(!r){showToast('ไม่พบคำขอ','error');return;}
   document.getElementById('leave-edit-modal')?.remove();
   const types = r.type==='Comp' ? [['Comp','ทำงานวันหยุด']] : [['Annual','ลาพักร้อน'],['Sick','ลาป่วย'],['Casual','ลากิจ'],['Compensatory','ลาชดเชย']];
+  const ce = s => { const m=/^(\d{4})(-\d\d-\d\d)$/.exec(s||''); return m && +m[1]>=2400 ? (+m[1]-543)+m[2] : s; };
+  r = { ...r, from_date: ce(r.from_date), to_date: ce(r.to_date) };
   const half = !!r.half || (+r.days===0.5 && r.from_date===r.to_date);
   const fld='width:100%;border:1.5px solid #e5e7eb;border-radius:8px;padding:9px 12px;font-size:13px;box-sizing:border-box;font-family:inherit;background:#fff';
   document.body.insertAdjacentHTML('beforeend',`<div id="leave-edit-modal" onclick="if(event.target===this)this.remove()" style="position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:9000;display:grid;place-items:center;padding:16px">
    <div style="background:#fff;border-radius:16px;width:100%;max-width:440px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-size:16px;font-weight:700">✏️ แก้ไขคำขอลา</div><button onclick="document.getElementById('leave-edit-modal').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#6B7280">×</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-size:16px;font-weight:700"><i class=ic-pencil></i> แก้ไขคำขอลา</div><button onclick="document.getElementById('leave-edit-modal').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#6B7280">×</button></div>
     ${r.user_id!==currentUser?.id?`<div style="font-size:12px;color:#6B7280;margin-bottom:12px">ของ <b style="color:#111">${r.emp_name||''}</b> — ระบบจะแจ้งเจ้าของคำขอให้ทราบ</div>`:''}
     <label style="font-size:12px;font-weight:600">ประเภท</label>
     <select id="le-type" style="${fld};margin:4px 0 12px" onchange="_leAtt()">${types.map(([v,t])=>`<option value="${v}" ${v===r.type?'selected':''}>${t}</option>`).join('')}</select>
@@ -6463,7 +6507,8 @@ function openLeaveEdit(id){
       <div><label style="font-size:12px;font-weight:600">จาก</label><input id="le-from" type="date" value="${r.from_date}" style="${fld};margin-top:4px" onchange="_leHalf()"></div>
       <div><label style="font-size:12px;font-weight:600">ถึง</label><input id="le-to" type="date" value="${r.to_date}" style="${fld};margin-top:4px" onchange="_leHalf()"></div>
     </div>
-    <div id="le-half-wrap" style="display:${r.type==='Comp'?'none':'flex'};gap:10px;align-items:center;font-size:13px;margin:10px 0 0;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap;width:auto;margin:0;font-size:13px;font-weight:500"><input id="le-half" type="checkbox" ${half?'checked':''} style="width:auto;margin:0"> 🌗 ลาครึ่งวัน</label>
+    ${r.type==='Comp'?`<div style="margin-top:12px"><label style="font-size:12px;font-weight:600">จำนวนวันที่ขอชดเชย</label><select id="le-comp-days" style="${fld};margin-top:4px"><option value="0.5" ${+r.days===0.5?'selected':''}>ครึ่งวัน (0.5)</option><option value="1" ${+r.days!==0.5?'selected':''}>1 วัน</option></select></div>`:''}
+    <div id="le-half-wrap" style="display:${r.type==='Comp'?'none':'flex'};gap:10px;align-items:center;font-size:13px;margin:10px 0 0;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap;width:auto;margin:0;font-size:13px;font-weight:500"><input id="le-half" type="checkbox" ${half?'checked':''} style="width:auto;margin:0"> <i class=ic-half></i> ลาครึ่งวัน</label>
       <select id="le-half-v" style="${fld};width:auto;padding:5px 10px"><option value="am" ${r.half!=='pm'?'selected':''}>ครึ่งเช้า</option><option value="pm" ${r.half==='pm'?'selected':''}>ครึ่งบ่าย</option></select></div>
     <label style="font-size:12px;font-weight:600;display:block;margin-top:12px">เหตุผล</label>
     <textarea id="le-reason" rows="2" style="${fld};margin-top:4px;resize:vertical">${(r.reason||'').replace(/</g,'&lt;')}</textarea>
@@ -6479,7 +6524,7 @@ function _leAtt(){ document.getElementById('le-att-wrap').style.display=document
 async function saveLeaveEdit(id){
   const g=x=>document.getElementById(x), from=g('le-from').value, to=g('le-to').value;
   if(!from||!to){ showToast('กรุณาเลือกวันที่','error'); return; }
-  const body={type:g('le-type').value, from_date:from, to_date:to, reason:g('le-reason').value.trim(), days: g('le-type').value==='Comp' ? Math.round((new Date(to)-new Date(from))/864e5)+1 : (g('le-half').checked ? 0.5 : 1), half: g('le-type').value!=='Comp' && g('le-half').checked ? g('le-half-v').value : null};
+  const body={type:g('le-type').value, from_date:from, to_date:to, reason:g('le-reason').value.trim(), days: g('le-type').value==='Comp' ? (from===to && g('le-comp-days') ? +g('le-comp-days').value : Math.round((new Date(to)-new Date(from))/864e5)+1) : (g('le-half').checked ? 0.5 : 1), half: g('le-type').value!=='Comp' && g('le-half').checked ? g('le-half-v').value : null};
   const f=g('le-att').files[0];
   if(f && body.type==='Sick'){ if(f.size>5*1024*1024){ showToast('ไฟล์ใหญ่เกิน 5 MB','error'); return; }
     body.attachment={ name:f.name, data: await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(f); }) }; }
@@ -6489,6 +6534,91 @@ async function saveLeaveEdit(id){
   else { btn.disabled=false; btn.textContent='บันทึก'; showToast((r&&r.error)||'แก้ไขไม่สำเร็จ','error'); }
 }
 
+
+// ══ Employees page: leave overview columns (remaining / used) + side panel with balances & history ══
+const _EL_T = [['annual','ลาพักร้อน','#16A34A'],['sick','ลาป่วย','#DC2626'],['casual','ลากิจ','#2563EB'],['comp','ลาชดเชย','#7C3AED']];
+const _EL_TYPE = { Annual:'annual', Sick:'sick', Casual:'casual', Compensatory:'comp', Comp:'comp_earn' };
+let _elYear = new Date().getFullYear(), _elBal = {}, _elBalYear = null, _elLeaves = null;
+const _elEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function _elIsMgr(){ return currentUser && ['admin','hr_manager','hr_staff'].includes(currentUser.role); }
+async function _elLoad(force){
+  if (!useApi || !_elIsMgr()) return false;
+  if (force || _elBalYear !== _elYear) {
+    const rows = await apiCall('GET', '/api/leave/balances?year=' + _elYear);
+    _elBal = {}; (Array.isArray(rows) ? rows : []).forEach(r => _elBal[r.user_id] = r); _elBalYear = _elYear;
+  }
+  return true;
+}
+function _elTotal(b){ return b ? (b.total ?? b.entitlement ?? 0) : 0; }
+function _elCell(b, color){
+  if (!b) return '<td style="color:var(--text-muted)">—</td>';
+  const tot = _elTotal(b), used = +b.used || 0, rem = +b.remaining || 0, p = tot ? Math.min(100, used / tot * 100) : 0;
+  const low = tot && rem / tot <= .25;
+  return `<td style="min-width:118px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><b style="font-size:15px;color:${low ? '#DC2626' : '#111'}">${rem}</b><span style="font-size:11px;color:var(--text-muted);white-space:nowrap">ใช้ ${used} / ${tot}</span></div><div style="height:6px;background:#F1F2F4;border-radius:99px;overflow:hidden;margin-top:5px"><i style="display:block;height:100%;width:${p}%;background:${color};border-radius:99px"></i></div></td>`;
+}
+const _renderEmployeesBase = renderEmployees;
+renderEmployees = function(list){
+  _renderEmployeesBase(list);
+  const head = document.querySelector('#emp-table thead tr'); if (!head) return;
+  head.querySelectorAll('.el-th').forEach(x => x.remove());
+  if (!_elIsMgr() || !useApi) return;
+  const actTh = head.lastElementChild;
+  _EL_T.forEach(([k, t, c]) => actTh.insertAdjacentHTML('beforebegin', `<th class="el-th" style="color:${c};white-space:nowrap">${t} <span style="color:var(--text-muted);font-weight:400">เหลือ</span></th>`));
+  _elEnsureYearSel();
+  const paint = () => {
+    const rows = document.querySelectorAll('#emp-tbody > tr');
+    rows.forEach((tr, i) => {
+      const e = list[i]; if (!e) return;
+      tr.querySelectorAll('.el-td').forEach(x => x.remove());
+      const b = _elBal[e._uid] || {};
+      const act = tr.lastElementChild;
+      _EL_T.forEach(([k, t, c]) => { act.insertAdjacentHTML('beforebegin', _elCell(e._uid ? b[k] : null, c)); act.previousElementSibling.classList.add('el-td'); });
+      const nm = tr.querySelector('.emp-name');
+      if (nm && e._uid && !nm.dataset.el) { nm.dataset.el = 1; nm.style.cursor = 'pointer'; nm.title = 'ดูวันลาของพนักงาน'; nm.onclick = () => openEmpLeavePanel(e._uid); nm.style.textDecoration = 'underline dotted #9CA3AF'; nm.style.textUnderlineOffset = '3px'; }
+    });
+  };
+  if (_elBalYear === _elYear) paint();
+  _elLoad(true).then(ok => { if (ok) paint(); });
+};
+function _elEnsureYearSel(){
+  if (document.getElementById('el-year')) return;
+  const tools = document.querySelector('#view-employees select')?.parentElement; if (!tools) return;
+  const y = new Date().getFullYear();
+  tools.insertAdjacentHTML('beforeend', `<select id="el-year" style="width:auto;min-width:110px" title="ปีของวันลา" onchange="_elYear=+this.value;renderEmployees(employees)">${[y - 1, y, y + 1].map(v => `<option value="${v}" ${v === _elYear ? 'selected' : ''}>วันลาปี ${v + 543}</option>`).join('')}</select>`);
+}
+async function openEmpLeavePanel(uid){
+  await _elLoad();
+  const e = (employees || []).find(x => x._uid === uid) || {}, b = _elBal[uid] || {};
+  if (!_elLeaves) { const r = await apiCall('GET', '/api/leave?scope=team'); _elLeaves = Array.isArray(r) ? r : []; setTimeout(() => _elLeaves = null, 60000); }
+  const hist = _elLeaves.filter(r => r.user_id === uid && (r.from_date || '').startsWith(_elYear + '-') && r.status !== 'Cancelled')
+    .sort((a, c) => (c.from_date || '').localeCompare(a.from_date || ''));
+  const TH = { Annual:'ลาพักร้อน', Sick:'ลาป่วย', Casual:'ลากิจ', Compensatory:'ลาชดเชย', Comp:'ทำงานวันหยุด' };
+  const COL = { Annual:'#16A34A', Sick:'#DC2626', Casual:'#2563EB', Compensatory:'#7C3AED', Comp:'#9333EA' };
+  const ST = { Approved:['อนุมัติ','#DCFCE7','#15803D'], Pending:['รออนุมัติ','#FEF3C7','#92400E'], Rejected:['ไม่อนุมัติ','#FEE2E2','#B91C1C'] };
+  document.getElementById('el-panel')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="el-panel" onclick="if(event.target===this)this.remove()" style="position:fixed;inset:0;background:rgba(17,17,17,.35);z-index:8500;display:flex;justify-content:flex-end">
+   <div style="width:min(400px,100vw);height:100%;background:#fff;overflow-y:auto;padding:22px;box-shadow:-12px 0 40px rgba(0,0,0,.18)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div style="display:flex;gap:10px;align-items:center"><div class="emp-avatar" style="background:${e.color || '#6B7280'}">${e.initials || '?'}</div><div><div style="font-weight:700">${_elEsc(e.name)}</div><div style="font-size:12px;color:var(--text-muted)">${_elEsc(e.pos)} · ${_elEsc(e.dept)} · เริ่ม ${e.joined || '—'}</div></div></div>
+      <button onclick="document.getElementById('el-panel').remove()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#6B7280;line-height:1">×</button></div>
+    <div style="font-weight:700;margin:18px 0 4px">ยอดวันลา ปี ${_elYear + 543}</div>
+    ${_EL_T.map(([k, t, c]) => { const x = b[k]; if (!x) return ''; const tot = _elTotal(x), p = tot ? Math.min(100, x.used / tot * 100) : 0;
+      return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:${c};font-weight:600">${t}</span><span><b style="font-size:14px">${x.remaining}</b> เหลือ · ใช้ ${x.used}/${tot}${k === 'annual' && x.carry ? ` <span style="color:var(--text-muted)">(ยกมา ${x.carry})</span>` : ''}</span></div><div style="height:7px;background:#F1F2F4;border-radius:99px;overflow:hidden;margin-top:5px"><i style="display:block;height:100%;width:${p}%;background:${c}"></i></div></div>`; }).join('')}
+    <div style="font-weight:700;margin:22px 0 8px">ประวัติการลา ปี ${_elYear + 543} <span style="font-weight:400;color:var(--text-muted);font-size:12px">(${hist.length} รายการ)</span></div>
+    <div style="border-left:2px solid #F1F2F4;padding-left:14px">${hist.length ? hist.map(r => { const s = ST[r.status] || [r.status, '#F3F4F6', '#4B5563'];
+      return `<div style="position:relative;padding:7px 0;font-size:12.5px"><span style="position:absolute;left:-19px;top:12px;width:8px;height:8px;border-radius:50%;background:${COL[r.type] || '#9CA3AF'}"></span>
+        <b>${r.from_date}${r.to_date !== r.from_date ? ' – ' + r.to_date : ''}</b> · ${TH[r.type] || r.type} ${r.days} วัน${r.half ? ` <span style="color:#6366F1">(${r.half === 'pm' ? 'ครึ่งบ่าย' : 'ครึ่งเช้า'})</span>` : ''}
+        <span style="background:${s[1]};color:${s[2]};border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:600;margin-left:4px">${s[0]}</span>${r.reason ? `<div style="color:var(--text-muted);font-size:11.5px">${String(r.reason).replace(/</g, '&lt;')}</div>` : ''}</div>`; }).join('') : '<div style="color:var(--text-muted);font-size:12.5px;padding:6px 0">ยังไม่มีการลาในปีนี้</div>'}</div>
+    <div style="display:flex;gap:8px;margin-top:20px"><button class="btn btn-primary" style="font-size:12px" onclick="document.getElementById('el-panel').remove();openEditEmpModal(${uid})"><i class=ic-pencil></i> แก้ไขข้อมูล</button><button class="btn" style="font-size:12px;background:#EDE9FE;color:#7C3AED;border:none" onclick="document.getElementById('el-panel').remove();openEmpLeaveAdmin(${uid})"><i class=ic-clipboard></i> ตั้งค่าวันลา</button></div>
+   </div></div>`);
+}
+
+// Date inputs: a Buddhist-era year typed by mistake (e.g. 2569) is converted to the Christian year (2026)
+document.addEventListener('change', e => {
+  const el = e.target; if (!el || el.type !== 'date' || !el.value) return;
+  const m = /^(\d{4})(-\d\d-\d\d)$/.exec(el.value);
+  if (m && +m[1] >= 2400) { el.value = (+m[1] - 543) + m[2]; showToast(`ปีที่กรอกเป็น พ.ศ. — ระบบแปลงเป็น ค.ศ. ${+m[1] - 543} ให้แล้ว`, 'info'); el.dispatchEvent(new Event('input', { bubbles: true })); }
+}, true);
 async function cancelLeaveApi(id){
   if(!confirm('ยืนยันยกเลิกคำขอลานี้?')) return;
   const r = await apiCall('PUT','/api/leave/'+id+'/cancel',{});
@@ -6558,7 +6688,7 @@ submitLeave = async function(){
   if(result&&result.id){
     closeModal('modal-leave');
     renderLeave();
-    showNotifPopup('คำขอวันลาใหม่ 📋', `${currentUser?.name} ขอ${type} ${days} วัน (${from})`, 'leave');
+    showNotifPopup('คำขอวันลาใหม่ ', `${currentUser?.name} ขอ${type} ${days} วัน (${from})`, 'leave');
   } else showToast(result?.error||'Failed to submit','error');
 };
 
@@ -6567,7 +6697,7 @@ const _submitCompRequest = submitCompRequest;
 submitCompRequest = async function() {
   if (!useApi) { _submitCompRequest(); return; }
   const workDate = document.getElementById('cr-work-date').value;
-  const days     = parseInt(document.getElementById('cr-days').value) || 1;
+  const days     = parseFloat(document.getElementById('cr-days').value) || 1;
   const reason   = document.getElementById('cr-reason').value.trim();
   if (!workDate) { showToast('กรุณาระบุวันที่ทำงานในวันหยุด', 'error'); return; }
   if (!reason)   { showToast('กรุณาระบุเหตุผล', 'error'); return; }
@@ -6581,7 +6711,7 @@ submitCompRequest = async function() {
   if (result && result.id) {
     closeModal('modal-comp-request');
     showToast('ยื่นคำขอวันลาชดเชยแล้ว — รอการอนุมัติจากผู้จัดการ', 'success');
-    showNotifPopup('คำขอวันลาชดเชย ⚖️', `${currentUser?.name} ขอ Comp ${days} วัน (${workDate})`, 'leave');
+    showNotifPopup('คำขอวันลาชดเชย ', `${currentUser?.name} ขอ Comp ${days} วัน (${workDate})`, 'leave');
     await renderLeave();
   } else {
     showToast(result?.error || 'เกิดข้อผิดพลาด กรุณาลองใหม่', 'error');
@@ -6651,16 +6781,15 @@ submitOTRequest = async function(){
   const end   =document.getElementById('ot-end').value;
   const type  =document.getElementById('ot-req-type').value;
   const reason=document.getElementById('ot-req-reason').value.trim();
-  if(!reason){showToast('Please enter a reason','error');return;}
   const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
-  const mins=(eh*60+em)-(sh*60+sm);
+  const mins=_otMins(start,end);
   if(mins<=0){showToast('End time must be after start time','error');return;}
   const hours=Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m';
   const result=await apiCall('POST','/api/ot',{date,start_time:start,end_time:end,hours,type,reason});
   if(result&&result.id){
     closeModal('modal-ot-request');
     renderOT();
-    showNotifPopup('คำขอ OT ใหม่ ⏰', `${currentUser?.name||'พนักงาน'} ขอทำงานล่วงเวลา ${hours} (${date})`, 'ot');
+    showNotifPopup('คำขอ OT ใหม่ ', `${currentUser?.name||'พนักงาน'} ขอทำงานล่วงเวลา ${hours} (${date})`, 'ot');
   } else showToast(result?.error||'Failed to submit OT','error');
 };
 
@@ -6701,7 +6830,7 @@ async function loadInboxFromApi(){
           <span style="font-weight:${m.is_read?600:700}">${m.from_name||'System'}</span>
           <span style="font-size:11px;color:var(--text-muted)">${new Date(m.created_at).toLocaleDateString()}</span>
         </div>
-        <div style="font-size:13px;${m.is_read?'':'font-weight:600;'}margin-bottom:2px">${m.subject}</div>
+        <div style="font-size:13px;${m.is_read?'':'font-weight:600;'}margin-bottom:2px">${emo2ic(m.subject)}</div>
         <div style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${(m.body||'').slice(0,80)}</div>
       </div>
       ${!m.is_read?'<div style="width:8px;height:8px;border-radius:50%;background:var(--ink);flex-shrink:0;margin-top:4px"></div>':''}
@@ -6876,7 +7005,7 @@ markReadApi = async function(id, el) {
   const box = document.getElementById('inbox-content'); if (!box) return;
   box.innerHTML = `
     <div class="card-header" style="margin-bottom:16px">
-      <h3 style="font-size:16px;font-weight:700">${_escH(m.subject)}</h3>
+      <h3 style="font-size:16px;font-weight:700">${emo2ic(_escH(m.subject))}</h3>
       <span style="font-size:12px;color:var(--text-muted)">${new Date(m.created_at).toLocaleString('th-TH')}</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
@@ -6887,7 +7016,7 @@ markReadApi = async function(id, el) {
     <div class="form-group"><label>${canReply?'ตอบกลับ / ส่งต่อ':'ส่งต่อ'}</label><textarea id="inbox-reply-text" rows="3" placeholder="พิมพ์ข้อความ..."></textarea></div>
     <div class="form-group"><label>ส่งต่อถึง</label><select id="inbox-fwd-to"><option value="">— เลือกผู้รับ —</option>${dir.filter(u=>u.id!==currentUser?.id).map(u=>`<option value="${u.id}">${_escH(u.name)}${u.department?' — '+_escH(u.department):''}</option>`).join('')}</select></div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn btn-outline" onclick="deleteInboxMsg(${m.id})" style="margin-right:auto;color:#B91C1C">🗑 ลบข้อความ</button>
+      <button class="btn btn-outline" onclick="deleteInboxMsg(${m.id})" style="margin-right:auto;color:#B91C1C"><i class=ic-trash></i> ลบข้อความ</button>
       <button class="btn btn-outline" onclick="forwardInboxMsg(${m.id})">ส่งต่อ</button>
       ${canReply?`<button class="btn btn-primary" onclick="replyInboxMsg(${m.id})">ตอบกลับ</button>`:''}
     </div>`;
@@ -7086,13 +7215,13 @@ async function updateLeaveDaysPreview() {
   const half = document.getElementById('leave-half-day')?.checked;
   const from = document.getElementById('leave-from')?.value, to = document.getElementById('leave-to')?.value;
   if (!from || !to) { dp.textContent = ''; return; }
-  if (to < from) { dp.textContent = '⚠ วันที่สิ้นสุดก่อนวันเริ่ม'; dp.style.color = '#DC2626'; return; }
+  if (to < from) { dp.textContent = 'วันที่สิ้นสุดก่อนวันเริ่ม'; dp.style.color = '#DC2626'; return; }
   await Promise.all([loadHolidaysYear(+from.slice(0,4)), loadHolidaysYear(+to.slice(0,4))]);
   const n = countWorkingDays(from, to);
   const span = Math.round((new Date(to) - new Date(from)) / 864e5) + 1;
   dp.style.color = n ? '#6366F1' : '#DC2626';
   const hv = document.querySelector('input[name="leave-half"]:checked')?.value === 'pm' ? 'ครึ่งบ่าย' : 'ครึ่งเช้า';
-  dp.textContent = !n ? '⚠ ช่วงนี้เป็นวันหยุดทั้งหมด'
+  dp.textContent = !n ? 'ช่วงนี้เป็นวันหยุดทั้งหมด'
     : half ? `= ${n} วัน × ${hv} = ${n * 0.5} วัน${span > n ? ` (ไม่นับวันหยุด ${span - n} วัน)` : ''}`
     : `= ${n} วันทำงาน${span > n ? ` (ไม่นับวันหยุด ${span - n} วัน)` : ''}`;
 }
@@ -7120,14 +7249,14 @@ function _ensureHolidayModal() {
   <div class="modal-overlay" id="modal-holidays">
     <div class="modal" style="max-width:760px;width:96vw;max-height:90vh;overflow:auto">
       <button class="modal-close" onclick="closeModal('modal-holidays')">✕</button>
-      <div class="modal-title">📅 วันหยุดประจำปีของบริษัท</div>
+      <div class="modal-title"><i class=ic-calendar></i> วันหยุดประจำปีของบริษัท</div>
       <div style="font-size:12px;color:var(--text-muted);margin:-6px 0 14px">บริษัทหยุดตามวันหยุดธนาคาร (ธปท.) · ใช้กับปฏิทินและการนับวันลา</div>
       <div id="hol-alert"></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
         <b>ปี</b><select id="hol-year-sel" onchange="holLoad(+this.value)" style="width:auto"></select>
         <span class="badge" id="hol-count-badge"></span><span class="badge" id="hol-law-badge"></span>
         <span style="flex:1"></span>
-        <button class="btn btn-outline" id="hol-preset-btn" onclick="holApplyPreset()" style="font-size:12px">🏦 ใช้วันหยุดธนาคาร</button>
+        <button class="btn btn-outline" id="hol-preset-btn" onclick="holApplyPreset()" style="font-size:12px"><i class=ic-bank></i> ใช้วันหยุดธนาคาร</button>
       </div>
       <table class="table" style="width:100%;font-size:13px">
         <thead><tr><th style="width:44px">หยุด</th><th>วันที่</th><th>วัน</th><th>ชื่อวันหยุด</th><th>ที่มา</th><th style="width:60px"></th></tr></thead>
@@ -7161,7 +7290,7 @@ async function holLoad(yr) {
   const preset = (Array.isArray(presets) ? presets : []).find(p => p.year === yr);
   const btn = document.getElementById('hol-preset-btn');
   btn.disabled = !preset; btn.title = preset ? `โหลด ${preset.count} วันตาม${preset.source}` : 'ยังไม่มีประกาศของปีนี้ในระบบ';
-  btn.textContent = preset ? `🏦 ใช้วันหยุดธนาคาร (${preset.source})` : '🏦 ยังไม่มีประกาศวันหยุดธนาคารปีนี้';
+  btn.innerHTML = preset ? `<i class=ic-bank></i> ใช้วันหยุดธนาคาร (${preset.source})` : '<i class=ic-bank></i> ยังไม่มีประกาศวันหยุดธนาคารปีนี้';
   _renderHolRows(preset);
 }
 function _renderHolRows(preset) {
@@ -7171,9 +7300,9 @@ function _renderHolRows(preset) {
   document.getElementById('hol-count-badge').textContent = `หยุด ${active} วัน`;
   const law = document.getElementById('hol-law-badge');
   law.className = 'badge ' + (active >= 13 ? 'badge-green' : 'badge-red');
-  law.textContent = active >= 13 ? '✓ ครบขั้นต่ำ 13 วัน (กฎหมายแรงงาน)' : `⚠ กฎหมายกำหนดอย่างน้อย 13 วัน (ขาด ${13 - active})`;
+  law.textContent = active >= 13 ? '✓ ครบขั้นต่ำ 13 วัน (กฎหมายแรงงาน)' : `กฎหมายกำหนดอย่างน้อย 13 วัน (ขาด ${13 - active})`;
   document.getElementById('hol-alert').innerHTML = !_holRows.length
-    ? `<div style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px">⚠️ ยังไม่มีวันหยุดปี ${yr}${preset ? ' — กด <b>"ใช้วันหยุดธนาคาร"</b> เพื่อโหลดตามประกาศ ธปท.' : ' — เพิ่มวันหยุดเองด้านล่าง หรือรอประกาศ ธปท.'}</div>` : '';
+    ? `<div style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px"><i class=ic-alert></i> ยังไม่มีวันหยุดปี ${yr}${preset ? ' — กด <b>"ใช้วันหยุดธนาคาร"</b> เพื่อโหลดตามประกาศ ธปท.' : ' — เพิ่มวันหยุดเองด้านล่าง หรือรอประกาศ ธปท.'}</div>` : '';
   tb.innerHTML = _holRows.length ? _holRows.map(h => {
     const d = new Date(h.date + 'T00:00:00'), we = !_workdays.includes(d.getDay());
     return `<tr style="${h.active === false ? 'opacity:.5' : ''}">
@@ -7228,14 +7357,14 @@ async function _checkHolidayYearAlert() {
   if (!canManage) { if (bar) bar.remove(); return; }
   if (!bar) {
     const host = document.getElementById('cal-actions') || view;
-    host.insertAdjacentHTML('afterbegin', `<div id="hol-manage-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="hol-year-warn"></span><button class="btn btn-outline" onclick="openHolidayModal()" style="font-size:12px">⚙️ จัดการวันหยุด</button></div>`);
+    host.insertAdjacentHTML('afterbegin', `<div id="hol-manage-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="hol-year-warn"></span><button class="btn btn-outline" onclick="openHolidayModal()" style="font-size:12px"><i class=ic-settings></i> จัดการวันหยุด</button></div>`);
   }
   const now = new Date(), ny = now.getFullYear() + 1;
   const warn = document.getElementById('hol-year-warn');
   if (now.getMonth() >= 8) {
     const nyRows = await apiCall('GET', '/api/holidays?year=' + ny);
     warn.innerHTML = Array.isArray(nyRows) && !nyRows.length
-      ? `<span style="display:inline-block;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:8px;padding:6px 10px;font-size:12px">⚠️ ยังไม่ได้ตั้งวันหยุดปี ${ny} — <a href="#" onclick="openHolidayModal();return false" style="color:#92400E;font-weight:700">ตั้งค่าเลย</a></span>` : '';
+      ? `<span style="display:inline-block;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:8px;padding:6px 10px;font-size:12px"><i class=ic-alert></i> ยังไม่ได้ตั้งวันหยุดปี ${ny} — <a href="#" onclick="openHolidayModal();return false" style="color:#92400E;font-weight:700">ตั้งค่าเลย</a></span>` : '';
   } else warn.innerHTML = '';
 }
 
@@ -7285,7 +7414,7 @@ function _ensurePolicyModal() {
   <div class="modal-overlay" id="modal-leave-policy">
     <div class="modal" style="max-width:820px;width:96vw;max-height:90vh;overflow:auto">
       <button class="modal-close" onclick="closeModal('modal-leave-policy')">✕</button>
-      <div class="modal-title">🔄 นโยบายวันลา & การยกยอดข้ามปี</div>
+      <div class="modal-title"><i class=ic-refresh></i> นโยบายวันลา & การยกยอดข้ามปี</div>
       <div style="font-size:12px;color:var(--text-muted);margin:-6px 0 14px;line-height:1.6">ระบบเริ่มนับวันลาใหม่ทุกวันที่ 1 ม.ค. อัตโนมัติ · ลาพักร้อนที่เหลือยกไปปีถัดไปให้เอง โดยยอดสะสม (ยกมา + สิทธิ์ปีใหม่) ไม่เกินค่าที่ตั้งไว้ · ปีที่เริ่มงานได้สิทธิ์ตามสัดส่วน · ลาป่วย/ลากิจไม่ยกยอด</div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px" id="lp-fields">
         <div class="form-group"><label>ลาพักร้อน / ปี</label><input type="number" id="lp-annual" min="0" max="120"></div>
@@ -7339,7 +7468,7 @@ function _ensureLeavePolicyButton() {
   if (!currentUser || !['admin','hr_manager','hr_staff'].includes(currentUser.role)) return;
   if (document.getElementById('btn-leave-policy')) return;
   const anchor = document.querySelector('#view-leave button[onclick="openLeaveModal()"]');
-  if (anchor) anchor.insertAdjacentHTML('beforebegin', `<button class="btn btn-outline" id="btn-leave-policy" onclick="openLeavePolicyModal()">⚙️ นโยบายวันลา</button>`);
+  if (anchor) anchor.insertAdjacentHTML('beforebegin', `<button class="btn btn-outline" id="btn-leave-policy" onclick="openLeavePolicyModal()"><i class=ic-settings></i> นโยบายวันลา</button>`);
 }
 
 // Load the server-backed data each page needs
@@ -7416,7 +7545,7 @@ window.addEventListener('load', async ()=>{
           buildSidebar(); applyLang();
           const h = new Date().getHours();
           const dg = document.getElementById('dash-greeting');
-          if(dg) dg.textContent = t(h<12?'good_morning':h<18?'good_afternoon':'good_evening') + ', ' + user.name.split(' ')[0] + ' 👋';
+          if(dg) dg.textContent = t(h<12?'good_morning':h<18?'good_afternoon':'good_evening') + ', ' + user.name.split(' ')[0];
           const startPage = (lastPage && user.permissions.includes(lastPage)) ? lastPage : (user.permissions[0] || 'checkin');
           nav(startPage);
           // Ensure balance rings update after nav settles
@@ -7455,7 +7584,7 @@ async function openImpersonatePicker() {
     '<span style="min-width:0;flex:1"><b style="display:block;font-size:13px;color:#111">' + _impEsc(u.name) + '</b><span style="font-size:11px;color:#6B7280">' + _impEsc(u.department || u.email) + '</span></span>' +
     '<span style="font-size:10px;font-weight:700;color:#374151;background:#F3F4F6;border-radius:99px;padding:2px 8px">' + _impEsc(ROLE_TH[u.role] || u.role) + '</span></button>';
   wrap.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:400px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25)">' +
-    '<div style="padding:18px 18px 10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">👁 สลับไปดูบัญชีสมาชิก</b>' +
+    '<div style="padding:18px 18px 10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px"><i class=ic-eye></i> สลับไปดูบัญชีสมาชิก</b>' +
     '<button onclick="document.getElementById(\'imp-picker\').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#6B7280">×</button></div>' +
     '<div style="font-size:12px;color:#6B7280;margin:4px 0 10px;line-height:1.5">เห็นหน้าจอเหมือนที่สมาชิกเห็น · <b>ดูได้อย่างเดียว</b> แก้ไข/บันทึกไม่ได้ · ระบบบันทึกประวัติการสลับไว้</div>' +
     '<input id="imp-search" placeholder="ค้นหาชื่อ / อีเมล / แผนก" style="width:100%"></div>' +
@@ -7506,7 +7635,7 @@ function _impUI() {
       bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:10000;background:#111;color:#fff;border-radius:99px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100vw - 24px)';
       document.body.appendChild(bar);
     }
-    bar.innerHTML = '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">👁 กำลังดูในฐานะ <b>' + _impEsc(currentUser.name) + '</b> · ดูอย่างเดียว</span>' +
+    bar.innerHTML = '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class=ic-eye></i> กำลังดูในฐานะ <b>' + _impEsc(currentUser.name) + '</b> · ดูอย่างเดียว</span>' +
       '<button onclick="endImpersonation()" style="border:none;border-radius:99px;background:#7A2E2E;color:#fff;font-weight:700;font-size:12px;padding:6px 14px;cursor:pointer;white-space:nowrap">กลับเป็นแอดมิน</button>';
     const pill = document.getElementById('demo-pill'); if (pill) pill.style.bottom = '64px';
   } else if (bar) bar.remove();
@@ -7540,8 +7669,8 @@ function _impUI() {
       document.body.appendChild(b);
     }
     b.innerHTML = state === 'waking'
-      ? '<span>⏳ กำลังเชื่อมต่อเซิร์ฟเวอร์… (อาจใช้เวลาสักครู่ถ้าไม่ได้ใช้งานนาน)</span>'
-      : '<span>⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ข้อมูลที่เห็นอาจไม่ครบ ข้อมูลของคุณไม่ได้หายไป</span><button onclick="_connRetry()" style="border:none;border-radius:8px;background:#7A2E2E;color:#fff;font-weight:700;font-size:12px;padding:6px 14px;cursor:pointer;white-space:nowrap">ลองใหม่</button>';
+      ? '<span><i class=ic-hourglass></i> กำลังเชื่อมต่อเซิร์ฟเวอร์… (อาจใช้เวลาสักครู่ถ้าไม่ได้ใช้งานนาน)</span>'
+      : '<span><i class=ic-alert></i> เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ข้อมูลที่เห็นอาจไม่ครบ ข้อมูลของคุณไม่ได้หายไป</span><button onclick="_connRetry()" style="border:none;border-radius:8px;background:#7A2E2E;color:#fff;font-weight:700;font-size:12px;padding:6px 14px;cursor:pointer;white-space:nowrap">ลองใหม่</button>';
   };
   window._connRetry = function() {
     const v = document.querySelector('.view.active'); const page = v ? v.id.replace('view-', '') : null;
@@ -7615,7 +7744,7 @@ const _btn2 = 'border:1px solid var(--border);background:#fff';
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px">
           <div class="page-title" style="margin-bottom:0">ขอเอกสาร HR</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn" id="doc-company-btn" onclick="openCompanyModal()" style="display:none;${_btn2}">⚙️ หัวกระดาษบริษัท</button>
+            <button class="btn" id="doc-company-btn" onclick="openCompanyModal()" style="display:none;${_btn2}"><i class=ic-settings></i> หัวกระดาษบริษัท</button>
             <button class="btn btn-primary" onclick="openDocRequestModal()">+ ขอเอกสาร</button>
           </div>
         </div>
@@ -7655,7 +7784,7 @@ const _btn2 = 'border:1px solid var(--border);background:#fff';
       <div class="form-group"><label>ผู้ลงนาม</label><input id="docissue-signer" placeholder="ชื่อ-นามสกุล ผู้ลงนาม"></div>
       <div class="form-group"><label>ตำแหน่งผู้ลงนาม</label><input id="docissue-title"></div>
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <button class="btn" onclick="previewIssue()" style="${_btn2}">👁 ดูตัวอย่าง</button>
+        <button class="btn" onclick="previewIssue()" style="${_btn2}"><i class=ic-eye></i> ดูตัวอย่าง</button>
         <button class="btn btn-primary" id="docissue-submit" onclick="submitDocIssue()">ออกเอกสาร</button></div>
     </div></div>
     <div class="modal-overlay" id="modal-company"><div class="modal" style="max-width:520px">
@@ -7682,12 +7811,12 @@ const _btn2 = 'border:1px solid var(--border);background:#fff';
       <div class="form-group"><label>หัวข้อ</label><input id="ann-title" maxlength="150" placeholder="เช่น ปรับเวลาทำงานช่วงปีใหม่"></div>
       <div class="form-group"><label>รายละเอียด</label><textarea id="ann-body" rows="7" placeholder="รายละเอียดประกาศ"></textarea></div>
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="ann-ack" checked style="width:auto"> ให้พนักงานกด "รับทราบ" (ติดตามได้ว่าใครยังไม่อ่าน)</label>
-      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:16px;cursor:pointer"><input type="checkbox" id="ann-pin" style="width:auto"> 📌 ปักหมุดไว้ด้านบน</label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:16px;cursor:pointer"><input type="checkbox" id="ann-pin" style="width:auto"> <i class=ic-pin></i> ปักหมุดไว้ด้านบน</label>
       <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" onclick="closeModal('modal-ann')" style="${_btn2}">ยกเลิก</button>
         <button class="btn btn-primary" id="ann-submit" onclick="saveAnn()">เผยแพร่</button></div>
     </div></div>
     <div class="modal-overlay" id="modal-ann-popup"><div class="modal" style="max-width:520px">
-      <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:.06em;margin-bottom:6px">📢 ประกาศบริษัท</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:.06em;margin-bottom:6px"><i class=ic-megaphone></i> ประกาศบริษัท</div>
       <div class="modal-title" id="annpop-title" style="margin-bottom:8px"></div>
       <div id="annpop-meta" style="font-size:12px;color:var(--text-muted);margin-bottom:12px"></div>
       <div id="annpop-body" style="font-size:13px;line-height:1.7;white-space:pre-wrap;max-height:50vh;overflow:auto;margin-bottom:18px"></div>
@@ -7722,7 +7851,7 @@ async function renderDocuments() {
     _f789.docs.map(r => `<tr><td><b>${_e(r.type_th)}</b><div style="font-size:11px;color:var(--text-muted)">${r.lang === 'en' ? 'English' : 'ภาษาไทย'} · ${r.copies || 1} ฉบับ${r.doc_no ? ' · ' + _e(r.doc_no) : ''}</div></td>
       <td>${_e(r.purpose)}${r.status === 'Rejected' && r.note ? `<div style="font-size:11px;color:#DC2626">เหตุผล: ${_e(r.note)}</div>` : ''}</td>
       <td>${_thDate(r.created_at)}</td><td>${_statusBadge(r.status)}</td>
-      <td style="text-align:right;white-space:nowrap">${r.status === 'Issued' ? `<button class="btn btn-primary" style="padding:5px 12px;font-size:12px" onclick="printDoc(${r.id})">🖨 พิมพ์ / PDF</button>` : ''}
+      <td style="text-align:right;white-space:nowrap">${r.status === 'Issued' ? `<button class="btn btn-primary" style="padding:5px 12px;font-size:12px" onclick="printDoc(${r.id})"><i class=ic-printer></i> พิมพ์ / PDF</button>` : ''}
         ${r.status === 'Pending' ? `<button class="btn" style="padding:5px 12px;font-size:12px;${_btn2}" onclick="cancelDoc(${r.id})">ยกเลิก</button>` : ''}</td></tr>`).join('')
   }</tbody></table></div>` : '<div style="color:var(--text-muted);font-size:13px;padding:8px 0">ยังไม่มีคำขอ — กด "+ ขอเอกสาร" เพื่อขอหนังสือรับรองการทำงานหรือเงินเดือน</div>';
   const hr = document.getElementById('doc-hr-panel');
@@ -7740,7 +7869,7 @@ async function renderDocuments() {
         <td>${_e(r.purpose)}</td><td>${_thDate(r.created_at)}</td><td>${_statusBadge(r.status)}</td>
         <td style="text-align:right;white-space:nowrap">${r.status === 'Pending' ? `<button class="btn btn-primary" style="padding:5px 12px;font-size:12px" onclick="openDocIssue(${r.id})">ออกเอกสาร</button>
           <button class="btn" style="padding:5px 12px;font-size:12px;${_btn2}" onclick="rejectDoc(${r.id})">ไม่อนุมัติ</button>` : ''}
-          ${r.status === 'Issued' ? `<button class="btn" style="padding:5px 12px;font-size:12px;${_btn2}" onclick="printDoc(${r.id})">🖨 ดูเอกสาร</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+          ${r.status === 'Issued' ? `<button class="btn" style="padding:5px 12px;font-size:12px;${_btn2}" onclick="printDoc(${r.id})"><i class=ic-printer></i> ดูเอกสาร</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
       : '<div style="color:var(--text-muted);font-size:13px">ไม่มีคำขอที่รอดำเนินการ</div>'}</div>`;
   }
   _refreshF789Badges();
@@ -7880,7 +8009,7 @@ function certificateHtml(d, preview) {
   .sig .line{border-bottom:1px dotted #111;height:44px;margin-bottom:6px}.bar{position:sticky;top:0;background:#111;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font:13px sans-serif;z-index:5}
   .bar button{background:#7A2E2E;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;white-space:nowrap}.wm{position:absolute;top:45%;left:0;right:0;text-align:center;font-size:72px;color:rgba(122,46,46,.12);transform:rotate(-24deg);font-weight:800;pointer-events:none}
   @media print{body{background:#fff}.page{margin:0;box-shadow:none;width:auto;min-height:auto;padding:0}.bar{display:none}}</style></head><body>
-  <div class="bar"><span>${preview ? '👁 ตัวอย่างเอกสาร (ยังไม่ออกจริง)' : '📄 ' + _e(d.doc_no || '')} · กด "พิมพ์" แล้วเลือก "บันทึกเป็น PDF" ได้</span><button onclick="window.print()">🖨 พิมพ์ / บันทึก PDF</button></div>
+  <div class="bar"><span>${preview ? '<i class=ic-eye></i> ตัวอย่างเอกสาร (ยังไม่ออกจริง)' : '<i class=ic-file></i> ' + _e(d.doc_no || '')} · กด "พิมพ์" แล้วเลือก "บันทึกเป็น PDF" ได้</span><button onclick="window.print()"><i class=ic-printer></i> พิมพ์ / บันทึก PDF</button></div>
   <div class="page">${preview ? '<div class="wm">ตัวอย่าง</div>' : ''}
     <div class="hd"><b>${_e(en ? coEn : coTh)}</b>${(en ? (c.name_th && c.name_th !== coEn) : (c.name_en && c.name_en !== coTh)) ? `<div>${_e(en ? c.name_th : c.name_en)}</div>` : ''}
       ${addr ? `<div>${_e(addr)}</div>` : ''}${contact ? `<div>${contact}</div>` : ''}</div>
@@ -7904,11 +8033,11 @@ async function renderAnnouncements() {
     const pct = a.total_users ? Math.round(a.ack_count / a.total_users * 100) : 0;
     return `<div class="card card-p" style="margin-bottom:12px;${a.require_ack && !a.acked_at ? 'border-left:3px solid #7A2E2E' : ''}">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
-        <div style="min-width:0;flex:1"><div style="font-size:15px;font-weight:700">${a.pinned ? '📌 ' : ''}${_e(a.title)}</div>
+        <div style="min-width:0;flex:1"><div style="font-size:15px;font-weight:700">${a.pinned ? '<i class=ic-pin></i> ' : ''}${_e(a.title)}</div>
           <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">${_e(a.created_by_name)} · ${_thDate(a.created_at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}${a.updated_at ? ' · แก้ไขแล้ว' : ''}</div></div>
         <div style="display:flex;gap:6px;align-items:center">${a.require_ack ? (a.acked_at ? `<span class="badge badge-green">✓ รับทราบแล้ว</span>` : `<button class="btn btn-primary" style="padding:6px 14px;font-size:12px" onclick="ackAnn(${a.id})">รับทราบ</button>`) : ''}
-          ${mgr ? `<button class="btn" title="แก้ไข" onclick="openAnnModal(${a.id})" style="padding:5px 10px;font-size:12px;${_btn2}">✏️</button>
-          <button class="btn" title="ลบ" onclick="deleteAnn(${a.id})" style="padding:5px 10px;font-size:12px;${_btn2}">🗑</button>` : ''}</div></div>
+          ${mgr ? `<button class="btn" title="แก้ไข" onclick="openAnnModal(${a.id})" style="padding:5px 10px;font-size:12px;${_btn2}"><i class=ic-pencil></i></button>
+          <button class="btn" title="ลบ" onclick="deleteAnn(${a.id})" style="padding:5px 10px;font-size:12px;${_btn2}"><i class=ic-trash></i></button>` : ''}</div></div>
       <div style="font-size:13.5px;line-height:1.75;white-space:pre-wrap;margin-top:12px">${_e(a.body)}</div>
       ${mgr && a.require_ack ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
         <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>รับทราบแล้ว <b>${a.ack_count}/${a.total_users}</b> คน</span>
@@ -7983,11 +8112,11 @@ async function renderOverdueBar(page) {
   const cfgTxt = `แจ้งเตือนคำขอค้างอัตโนมัติ: <b>${o.enabled ? 'เปิด' : 'ปิด'}</b> · เมื่อค้างเกิน ${o.days} วัน`;
   bar.innerHTML = items.length
     ? `<div style="background:#111;color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
-        <div style="flex:1;min-width:220px"><div style="font-weight:700;font-size:13.5px">⏰ มี ${items.length} คำขอค้างอนุมัติเกิน ${o.days} วัน</div>
+        <div style="flex:1;min-width:220px"><div style="font-weight:700;font-size:13.5px"><i class=ic-clock></i> มี ${items.length} คำขอค้างอนุมัติเกิน ${o.days} วัน</div>
           <div style="font-size:12px;opacity:.85;margin-top:4px;line-height:1.7">${items.slice(0, 3).map(i => `• ${_e(i.emp_name)} — ${_e(i.label)} <span style="opacity:.7">(รอ ${i.waiting_days} วัน)</span>`).join('<br>')}${items.length > 3 ? `<br>และอีก ${items.length - 3} รายการ` : ''}</div></div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${page === 'dashboard' ? `<button onclick="nav('${items.some(i => i.kind === 'leave') ? 'leave' : 'ot'}')" style="border:none;border-radius:8px;background:#7A2E2E;color:#fff;font-weight:700;font-size:12px;padding:7px 14px;cursor:pointer">ไปพิจารณา</button>` : ''}
-          ${admin ? `<button onclick="openReminderModal()" style="border:1px solid rgba(255,255,255,.3);border-radius:8px;background:transparent;color:#fff;font-size:12px;padding:6px 12px;cursor:pointer">⚙️ ตั้งค่า</button>` : ''}</div></div>`
-    : `<div style="font-size:12px;color:var(--text-muted);margin:0 0 12px;display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap">🔔 ${cfgTxt} <a href="javascript:void(0)" onclick="openReminderModal()" style="color:var(--ink);font-weight:600">ตั้งค่า</a></div>`;
+          ${admin ? `<button onclick="openReminderModal()" style="border:1px solid rgba(255,255,255,.3);border-radius:8px;background:transparent;color:#fff;font-size:12px;padding:6px 12px;cursor:pointer"><i class=ic-settings></i> ตั้งค่า</button>` : ''}</div></div>`
+    : `<div style="font-size:12px;color:var(--text-muted);margin:0 0 12px;display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap"><i class=ic-bell></i> ${cfgTxt} <a href="javascript:void(0)" onclick="openReminderModal()" style="color:var(--ink);font-weight:600">ตั้งค่า</a></div>`;
 }
 async function openReminderModal() {
   const r = await apiCall('GET', '/api/settings/reminder'); if (!r || r.error) return;
@@ -8045,10 +8174,163 @@ async function _pollF789() {
   doLogout = function() { _f789Started = false; _f789.anns = []; _f789.allDocs = []; return _loF.apply(this, arguments); };
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+//  📦 แจ้งของ — consumables shelf (tap a card → ใกล้หมด / หมด) + out-of-stock products
+//  Admin / HR manager get notified and press "🛒 สั่งแล้ว"
+// ══════════════════════════════════════════════════════════════════════════════
+const _sup = { items: [], loaded: false };
+const _supCanManage = () => !!currentUser && ['admin', 'hr_manager'].includes(currentUser.role);
+const SUP_META = { ok: ['มีของ', '#22C55E', '#F0FDF4', '#BBF7D0'], low: ['ใกล้หมด', '#D97706', '#FFFBEB', '#FCD34D'], out: ['หมดแล้ว', '#DC2626', '#FEF2F2', '#FCA5A5'], ord: ['สั่งแล้ว', '#7C3AED', '#F5F3FF', '#C4B5FD'] };
+(function registerSupplies() {
+  const main = NAV_SECTIONS.find(s => s.labelKey === 'section_main');
+  if (main && !main.items.find(i => i.id === 'supplies')) main.items.push({ id: 'supplies', labelKey: 'nav_supplies', badge: null,
+    icon: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>' });
+  Object.assign(STRINGS.th, { nav_supplies: 'แจ้งของ / เบิกของ' });
+  Object.assign(STRINGS.en, { nav_supplies: 'Supplies' });
+  const _ep = effectivePerms;
+  effectivePerms = function(u) { const p = _ep.apply(this, arguments); if (!p.includes('supplies')) p.push('supplies'); return p; };
+  const content = document.getElementById('content');
+  if (content && !document.getElementById('view-supplies')) content.insertAdjacentHTML('beforeend', `
+    <div class="view" id="view-supplies">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+        <div class="page-title" style="margin-bottom:0"><i class=ic-package></i> แจ้งของ / เบิกของ</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" style="border:1px solid var(--border);background:#fff" onclick="openSkuReport()"><i class=ic-package></i> แจ้งสินค้าหมด</button>
+          <button class="btn" id="sup-add-btn" style="display:none;border:1px solid var(--border);background:#fff" onclick="openSupItem()">+ เพิ่มรายการ</button>
+        </div>
+      </div>
+      <div id="sup-body"></div>
+    </div>`);
+  const st = document.createElement('style');
+  st.textContent = `.sup-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.sup-kpi{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;border-left:4px solid}.sup-kpi .l{font-size:12px;color:var(--text-muted)}.sup-kpi .v{font-size:22px;font-weight:700}
+  .sup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .sup-tile{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px 12px;text-align:center;cursor:pointer;position:relative;transition:.15s}
+  .sup-tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.06)}.sup-tile .e{font-size:30px;line-height:1.2}.sup-tile b{display:block;margin-top:4px;font-size:13px}
+  .sup-tile .tag{position:absolute;top:8px;right:8px;font-size:10.5px;font-weight:600;border-radius:99px;padding:1px 8px}.sup-tile .who{font-size:11px;color:var(--text-muted);margin-top:6px;min-height:15px}
+  .sup-tile .bar{height:5px;border-radius:99px;margin:8px auto 0;width:70%}
+  .sup-sec{font-weight:700;margin:20px 0 10px}
+  @media(max-width:700px){.sup-kpis{grid-template-columns:1fr 1fr}.sup-grid{grid-template-columns:repeat(2,1fr)}}`;
+  document.head.appendChild(st);
+})();
+async function loadSupplies() { const r = await apiCall('GET', '/api/supplies'); if (Array.isArray(r)) { _sup.items = r; _sup.loaded = true; } _refreshSupBadge(); return _sup.items; }
+function _refreshSupBadge() {
+  const el = document.getElementById('nav-supplies'); if (!el || !currentUser) return;
+  let b = el.querySelector('.nav-badge'); if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; el.appendChild(b); }
+  const n = _supCanManage() ? _sup.items.filter(s => s.status === 'low' || s.status === 'out').length : 0;
+  b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
+}
+const _supAgo = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม.ที่แล้ว' : _thDate(iso, { day: 'numeric', month: 'short' }); };
+async function renderSupplies() {
+  const body = document.getElementById('sup-body'); if (!body) return;
+  document.getElementById('sup-add-btn').style.display = _supCanManage() ? '' : 'none';
+  if (!_sup.loaded) body.innerHTML = '<div style="color:var(--text-muted);padding:20px">กำลังโหลด…</div>';
+  await loadSupplies();
+  const sup = _sup.items.filter(s => s.kind !== 'sku'), sku = _sup.items.filter(s => s.kind === 'sku');
+  const n = s => _sup.items.filter(x => x.status === s).length;
+  const order = { out: 0, low: 1, ord: 2, ok: 3 };
+  const tile = s => { const [t, c, bg, bd] = SUP_META[s.status] || SUP_META.ok;
+    const who = s.status === 'ord' ? (s.eta ? 'ได้ของ ' + _e(s.eta) : 'รอของ') : (s.status === 'low' || s.status === 'out') ? `${_e((s.reporter_names || [])[0] || s.updated_by_name)} · ${_supAgo(s.updated_at)}` : '';
+    return `<div class="sup-tile" data-sup="${s.id}" style="${s.status !== 'ok' ? `background:${bg};border-color:${bd}` : ''}" onclick="openSupTile(${s.id})">
+      ${s.status !== 'ok' ? `<span class="tag" style="background:${bd};color:${c}">${s.status === 'ord' ? '<i class=ic-cart></i> ' : ''}${t}</span>` : ''}
+      <div class="e">${supIc(s.icon)}</div><b>${_e(s.name)}</b><div class="bar" style="background:${c}"></div><div class="who">${who}</div></div>`; };
+  body.innerHTML = `<div class="sup-kpis">
+      <div class="sup-kpi" style="border-left-color:#DC2626"><div class="l"><i class=dot-r></i> หมดแล้ว</div><div class="v" style="color:#DC2626">${n('out')}</div></div>
+      <div class="sup-kpi" style="border-left-color:#F59E0B"><div class="l"><i class=dot-o></i> ใกล้หมด</div><div class="v">${n('low')}</div></div>
+      <div class="sup-kpi" style="border-left-color:#8B5CF6"><div class="l"><i class=ic-cart></i> สั่งแล้ว รอของ</div><div class="v">${n('ord')}</div></div>
+      <div class="sup-kpi" style="border-left-color:#22C55E"><div class="l"><i class=dot-g></i> มีของ</div><div class="v">${sup.filter(x => x.status === 'ok').length}</div></div></div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">แตะการ์ดเพื่อแจ้ง <b style="color:#D97706">ใกล้หมด</b> / <b style="color:#DC2626">หมดแล้ว</b> — ระบบแจ้งแอดมินให้อัตโนมัติ${_supCanManage() ? ' · แอดมินแตะการ์ดเพื่อกด <b style="color:#7C3AED"><i class=ic-cart></i> สั่งแล้ว</b>' : ''}</div>
+    ${sku.length ? `<div class="sup-sec"><i class=ic-package></i> สินค้าหมด / ใกล้หมด (${sku.length})</div><div class="sup-grid">${sku.sort((a, b) => order[a.status] - order[b.status]).map(tile).join('')}</div>` : ''}
+    <div class="sup-sec"><i class=ic-droplet></i> วัสดุสิ้นเปลือง</div>
+    <div class="sup-grid">${sup.sort((a, b) => order[a.status] - order[b.status]).map(tile).join('') || '<div style="color:var(--text-muted)">ยังไม่มีรายการ</div>'}</div>`;
+}
+function _supModal(html) {
+  document.getElementById('sup-modal')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="sup-modal" onclick="if(event.target===this)this.remove()" style="position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:9000;display:grid;place-items:center;padding:16px">
+    <div style="background:#fff;border-radius:16px;width:100%;max-width:380px;padding:22px;max-height:90vh;overflow-y:auto;position:relative">
+    <button onclick="document.getElementById('sup-modal').remove()" style="position:absolute;top:10px;right:14px;border:none;background:none;font-size:22px;cursor:pointer;color:#6B7280">×</button>${html}</div></div>`);
+}
+const _supBtn = (bd, extra) => `style="display:block;width:100%;border:1.5px solid ${bd};background:#fff;border-radius:10px;padding:11px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;${extra || ''}"`;
+function openSupTile(id) {
+  const s = _sup.items.find(x => x.id === id); if (!s) return;
+  const [t, c] = SUP_META[s.status] || SUP_META.ok, mgr = _supCanManage();
+  const log = (s.log || []).slice(-5).reverse();
+  _supModal(`<div style="text-align:center"><div style="font-size:40px">${supIc(s.icon)}</div><div style="font-size:16px;font-weight:700">${_e(s.name)}</div>
+    <div style="margin-top:4px;font-size:12px;color:${c};font-weight:600">ตอนนี้: ${s.status === 'ord' ? '<i class=ic-cart></i> ' : ''}${t}${s.status === 'ord' && s.eta ? ' · ได้ของ ' + _e(s.eta) : ''}</div></div>
+    <textarea id="sup-note" rows="2" placeholder="หมายเหตุ (ไม่บังคับ) เช่น เหลือม้วนสุดท้าย" style="width:100%;margin-top:14px;border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;font:inherit;resize:vertical"></textarea>
+    ${s.status !== 'low' && s.status !== 'ord' ? `<button id="sup-b-low" ${_supBtn('#F59E0B')} onclick="setSupStatus(${id},'low')"><i class=dot-o></i> ใกล้หมด</button>` : ''}
+    ${s.status !== 'out' && s.status !== 'ord' ? `<button id="sup-b-out" ${_supBtn('#DC2626')} onclick="setSupStatus(${id},'out')"><i class=dot-r></i> หมดแล้ว</button>` : ''}
+    ${mgr && s.status !== 'ord' ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)"><input id="sup-eta" placeholder="คาดว่าได้ของ เช่น 15 ธ.ค. (ไม่บังคับ)" style="width:100%;border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;font:inherit"><button id="sup-b-ord" ${_supBtn('#7C3AED', 'background:#7C3AED;color:#fff')} onclick="setSupStatus(${id},'ord')"><i class=ic-cart></i> สั่งแล้ว</button></div>` : ''}
+    ${s.status !== 'ok' ? `<button id="sup-b-ok" ${_supBtn('#22C55E')} onclick="setSupStatus(${id},'ok')"><i class=dot-g></i> ${s.status === 'ord' ? 'ได้ของแล้ว / เติมแล้ว' : 'มีของแล้ว'}</button>` : ''}
+    ${mgr && s.kind !== 'sku' ? `<button ${_supBtn('#E5E7EB', 'font-weight:500;color:#6B7280')} onclick="openSupItem(${id})"><i class=ic-pencil></i> แก้ไขรายการ</button>` : ''}
+    ${log.length ? `<div style="margin-top:16px;font-size:12px;font-weight:700">ประวัติล่าสุด</div>${log.map(l => `<div style="font-size:11.5px;color:var(--text-muted);padding:3px 0">${_e(l.text)} · ${_supAgo(l.at)}</div>`).join('')}` : ''}`);
+}
+async function setSupStatus(id, status) {
+  const note = document.getElementById('sup-note')?.value || '', eta = document.getElementById('sup-eta')?.value || '';
+  const r = await apiCall('PUT', '/api/supplies/' + id + '/status', { status, note, eta });
+  if (!r || !r.ok) { showToast((r && r.error) || 'บันทึกไม่สำเร็จ', 'error'); return; }
+  document.getElementById('sup-modal')?.remove();
+  showToast(r.already_ordered ? 'แอดมินสั่งของนี้ไว้แล้ว — บันทึกการแจ้งของคุณแล้ว' : { low: 'แจ้งใกล้หมดแล้ว — แจ้งแอดมินให้แล้ว', out: 'แจ้งหมดแล้ว — แจ้งแอดมินให้แล้ว', ord: 'บันทึกว่าสั่งแล้ว — แจ้งคนที่แจ้งไว้แล้ว', ok: 'อัปเดตว่ามีของแล้ว' }[status], 'success');
+  renderSupplies();
+}
+function openSkuReport() {
+  const open = _sup.items.filter(s => s.kind === 'sku');
+  _supModal(`<div style="font-size:16px;font-weight:700;margin-bottom:12px"><i class=ic-package></i> แจ้งสินค้าหมด</div>
+    <label style="font-size:12px;font-weight:600">สินค้า / SKU</label>
+    <input id="sku-name" list="sku-open" placeholder="เช่น KH-BIN1-16L-BLACK" style="width:100%;margin-top:4px;border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;font:inherit">
+    <datalist id="sku-open">${open.map(s => `<option value="${_e(s.name)}">`).join('')}</datalist>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+      <label style="border:1.5px solid #FCD34D;border-radius:10px;padding:9px;text-align:center;cursor:pointer;font-size:13px"><input type="radio" name="sku-st" value="low"> <i class=dot-o></i> ใกล้หมด</label>
+      <label style="border:1.5px solid #FCA5A5;border-radius:10px;padding:9px;text-align:center;cursor:pointer;font-size:13px"><input type="radio" name="sku-st" value="out" checked> <i class=dot-r></i> หมดแล้ว</label></div>
+    <textarea id="sku-note" rows="2" placeholder="หมายเหตุ (ไม่บังคับ) เช่น เหลือ 4 ชิ้น ขายดีช่วงโปร" style="width:100%;margin-top:12px;border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;font:inherit"></textarea>
+    <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="submitSkuReport()">ส่งแจ้ง</button>`);
+}
+async function submitSkuReport() {
+  const name = document.getElementById('sku-name').value.trim(); if (!name) { showToast('กรุณาระบุสินค้า', 'error'); return; }
+  const status = document.querySelector('input[name="sku-st"]:checked')?.value || 'out';
+  const r = await apiCall('POST', '/api/supplies/report', { name, status, note: document.getElementById('sku-note').value });
+  if (!r || !r.ok) { showToast((r && r.error) || 'ส่งไม่สำเร็จ', 'error'); return; }
+  document.getElementById('sup-modal')?.remove(); showToast('แจ้งสินค้าหมดแล้ว — แจ้งแอดมินให้แล้ว', 'success'); renderSupplies();
+}
+function openSupItem(id) {
+  const s = id ? _sup.items.find(x => x.id === id) : { icon: 'package', name: '', unit: '' };
+  const fld = 'width:100%;margin-top:4px;border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;font:inherit';
+  _supModal(`<div style="font-size:16px;font-weight:700;margin-bottom:12px">${id ? '<i class=ic-pencil></i> แก้ไขรายการ' : '+ เพิ่มวัสดุสิ้นเปลือง'}</div>
+    <div><input type="hidden" id="si-icon" value="${_e(s.icon)}">
+    <div><label style="font-size:12px;font-weight:600">ชื่อ</label><input id="si-name" value="${_e(s.name)}" placeholder="เช่น กล่องเบอร์ D" style="${fld}"></div></div>
+    <label style="font-size:12px;font-weight:600;display:block;margin-top:10px">ไอคอน</label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${SUP_ICONS.map(n => `<button type="button" onclick="document.getElementById('si-icon').value='${n}';this.parentNode.querySelectorAll('button').forEach(b=>b.style.borderColor='var(--border)');this.style.borderColor='#111'" style="width:36px;height:36px;border:1.5px solid ${n === (s.icon || '') ? '#111' : 'var(--border)'};border-radius:8px;background:#fff;cursor:pointer;font-size:17px;display:grid;place-items:center">${supIc(n)}</button>`).join('')}</div>
+    <label style="font-size:12px;font-weight:600;display:block;margin-top:10px">หน่วย</label><input id="si-unit" value="${_e(s.unit)}" placeholder="ม้วน / ใบ / แพ็ก" style="${fld}">
+    <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="saveSupItem(${id || 0})">บันทึก</button>
+    ${id ? `<button onclick="if(confirm('เอารายการนี้ออก?'))saveSupItem(${id},true)" style="width:100%;margin-top:8px;border:none;background:none;color:#DC2626;cursor:pointer;font:inherit;padding:8px"><i class=ic-trash></i> เอารายการนี้ออก</button>` : ''}`);
+}
+async function saveSupItem(id, remove) {
+  const body = remove ? { active: false } : { icon: document.getElementById('si-icon').value || 'package', name: document.getElementById('si-name').value.trim(), unit: document.getElementById('si-unit').value.trim() };
+  if (!remove && !body.name) { showToast('กรุณาระบุชื่อ', 'error'); return; }
+  const r = await apiCall(id ? 'PUT' : 'POST', '/api/supplies' + (id ? '/' + id : ''), body);
+  if (!r || r.error) { showToast((r && r.error) || 'บันทึกไม่สำเร็จ', 'error'); return; }
+  document.getElementById('sup-modal')?.remove(); showToast(remove ? 'เอาออกแล้ว' : 'บันทึกแล้ว', 'success'); renderSupplies();
+}
+{
+  const _navS = nav;
+  nav = function(page) {
+    const r = _navS.apply(this, arguments);
+    if (page === 'supplies' && currentUser && currentUser.permissions.includes('supplies')) {
+      document.getElementById('breadcrumb').innerHTML = `<span style="color:var(--text-muted)">Home</span> &rsaquo; <strong>${t('nav_supplies')}</strong>`;
+      renderSupplies();
+    }
+    return r;
+  };
+  const _bsS = buildSidebar; let _supStarted = false;
+  buildSidebar = function() {
+    const r = _bsS.apply(this, arguments); _refreshSupBadge();
+    if (!_supStarted && currentUser) { _supStarted = true; setTimeout(() => { if (_supCanManage()) loadSupplies(); }, 1200); setInterval(() => { if (currentUser && _supCanManage()) loadSupplies(); }, 120000); }
+    return r;
+  };
+}
+
 </script>
 <!-- Notification Popup -->
 <div id="notif-popup">
-  <div style="font-size:22px;line-height:1">🔔</div>
+  <div style="font-size:22px;line-height:1"><i class=ic-bell></i></div>
   <div style="flex:1">
     <div id="notif-popup-title" style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px"></div>
     <div id="notif-popup-body" style="font-size:12px;color:var(--text-muted);line-height:1.4"></div>
