@@ -8178,7 +8178,7 @@ async function _pollF789() {
 //  📦 แจ้งของ — consumables shelf (tap a card → ใกล้หมด / หมด) + out-of-stock products
 //  Admin / HR manager get notified and press "🛒 สั่งแล้ว"
 // ══════════════════════════════════════════════════════════════════════════════
-const _sup = { items: [], loaded: false };
+const _sup = { items: [], loaded: false, cat: '' };
 const _supCanManage = () => !!currentUser && ['admin', 'hr_manager'].includes(currentUser.role);
 const SUP_META = { ok: ['มีของ', '#22C55E', '#F0FDF4', '#BBF7D0'], low: ['ใกล้หมด', '#D97706', '#FFFBEB', '#FCD34D'], out: ['หมดแล้ว', '#DC2626', '#FEF2F2', '#FCA5A5'], ord: ['สั่งแล้ว', '#7C3AED', '#F5F3FF', '#C4B5FD'] };
 (function registerSupplies() {
@@ -8220,6 +8220,13 @@ function _refreshSupBadge() {
   b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
 }
 const _supAgo = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม.ที่แล้ว' : _thDate(iso, { day: 'numeric', month: 'short' }); };
+const SUP_CAT_ORDER = ['กล่อง & ซอง', 'กันกระแทก', 'เทป & สติกเกอร์', 'การพิมพ์ & สำนักงาน', 'อื่น ๆ'];
+function _supCats(list) { const cs = [...new Set(list.map(s => s.cat || 'อื่น ๆ'))]; return cs.sort((a, b) => { const i = SUP_CAT_ORDER.indexOf(a), j = SUP_CAT_ORDER.indexOf(b); return (i < 0 ? 98 : i) - (j < 0 ? 98 : j) || a.localeCompare(b); }).sort((a, b) => (a === 'อื่น ๆ') - (b === 'อื่น ๆ')); }
+function _supCatBar(list) {
+  const cs = _supCats(list); if (cs.length < 2) return '';
+  const chip = (v, label, n) => `<button onclick="_sup.cat=${v === '' ? "''" : `'${_e(v).replace(/'/g, "\\'")}'`};renderSupplies()" style="border:1px solid ${_sup.cat === v ? '#111' : 'var(--border)'};background:${_sup.cat === v ? '#111' : '#fff'};color:${_sup.cat === v ? '#fff' : 'inherit'};border-radius:99px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap">${label} <span style="opacity:.6">${n}</span></button>`;
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px">${chip('', 'ทั้งหมด', list.length)}${cs.map(c => chip(c, _e(c), list.filter(s => (s.cat || 'อื่น ๆ') === c).length)).join('')}</div>`;
+}
 async function renderSupplies() {
   const body = document.getElementById('sup-body'); if (!body) return;
   document.getElementById('sup-add-btn').style.display = _supCanManage() ? '' : 'none';
@@ -8240,8 +8247,10 @@ async function renderSupplies() {
       <div class="sup-kpi" style="border-left-color:#22C55E"><div class="l"><i class=dot-g></i> มีของ</div><div class="v">${sup.filter(x => x.status === 'ok').length}</div></div></div>
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">แตะการ์ดเพื่อแจ้ง <b style="color:#D97706">ใกล้หมด</b> / <b style="color:#DC2626">หมดแล้ว</b> — ระบบแจ้งแอดมินให้อัตโนมัติ${_supCanManage() ? ' · แอดมินแตะการ์ดเพื่อกด <b style="color:#7C3AED"><i class=ic-cart></i> สั่งแล้ว</b>' : ''}</div>
     ${sku.length ? `<div class="sup-sec"><i class=ic-package></i> สินค้าหมด / ใกล้หมด (${sku.length})</div><div class="sup-grid">${sku.sort((a, b) => order[a.status] - order[b.status]).map(tile).join('')}</div>` : ''}
-    <div class="sup-sec"><i class=ic-droplet></i> วัสดุสิ้นเปลือง</div>
-    <div class="sup-grid">${sup.sort((a, b) => order[a.status] - order[b.status]).map(tile).join('') || '<div style="color:var(--text-muted)">ยังไม่มีรายการ</div>'}</div>`;
+    ${_supCatBar(sup)}
+    ${_supCats(sup).filter(c => !_sup.cat || c === _sup.cat).map(c => { const xs = sup.filter(s => (s.cat || 'อื่น ๆ') === c).sort((a, b) => order[a.status] - order[b.status]);
+      const bad = xs.filter(s => s.status === 'low' || s.status === 'out').length;
+      return `<div class="sup-sec">${_e(c)} <span style="font-weight:500;color:var(--text-muted);font-size:12px">${xs.length} รายการ${bad ? ` · <span style="color:#DC2626">${bad} ต้องสั่ง</span>` : ''}</span></div><div class="sup-grid">${xs.map(tile).join('')}</div>`; }).join('') || '<div style="color:var(--text-muted)">ยังไม่มีรายการ</div>'}`;
 }
 function _supModal(html) {
   document.getElementById('sup-modal')?.remove();
@@ -8298,12 +8307,15 @@ function openSupItem(id) {
     <div><input type="hidden" id="si-icon" value="${_e(s.icon)}">
     <div><label style="font-size:12px;font-weight:600">ชื่อ</label><input id="si-name" value="${_e(s.name)}" placeholder="เช่น กล่องเบอร์ D" style="${fld}"></div></div>
     <label style="font-size:12px;font-weight:600;display:block;margin-top:10px">ไอคอน</label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${SUP_ICONS.map(n => `<button type="button" onclick="document.getElementById('si-icon').value='${n}';this.parentNode.querySelectorAll('button').forEach(b=>b.style.borderColor='var(--border)');this.style.borderColor='#111'" style="width:36px;height:36px;border:1.5px solid ${n === (s.icon || '') ? '#111' : 'var(--border)'};border-radius:8px;background:#fff;cursor:pointer;font-size:17px;display:grid;place-items:center">${supIc(n)}</button>`).join('')}</div>
+    <label style="font-size:12px;font-weight:600;display:block;margin-top:10px">ประเภท</label>
+    <input id="si-cat" list="si-cats" value="${_e(s.cat || _sup.cat || '')}" placeholder="เลือกหรือพิมพ์ประเภทใหม่" style="${fld}">
+    <datalist id="si-cats">${[...new Set([...SUP_CAT_ORDER, ..._sup.items.filter(x => x.cat).map(x => x.cat)])].map(c => `<option value="${_e(c)}">`).join('')}</datalist>
     <label style="font-size:12px;font-weight:600;display:block;margin-top:10px">หน่วย</label><input id="si-unit" value="${_e(s.unit)}" placeholder="ม้วน / ใบ / แพ็ก" style="${fld}">
     <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="saveSupItem(${id || 0})">บันทึก</button>
     ${id ? `<button onclick="if(confirm('เอารายการนี้ออก?'))saveSupItem(${id},true)" style="width:100%;margin-top:8px;border:none;background:none;color:#DC2626;cursor:pointer;font:inherit;padding:8px"><i class=ic-trash></i> เอารายการนี้ออก</button>` : ''}`);
 }
 async function saveSupItem(id, remove) {
-  const body = remove ? { active: false } : { icon: document.getElementById('si-icon').value || 'package', name: document.getElementById('si-name').value.trim(), unit: document.getElementById('si-unit').value.trim() };
+  const body = remove ? { active: false } : { icon: document.getElementById('si-icon').value || 'package', name: document.getElementById('si-name').value.trim(), unit: document.getElementById('si-unit').value.trim(), cat: document.getElementById('si-cat').value.trim() };
   if (!remove && !body.name) { showToast('กรุณาระบุชื่อ', 'error'); return; }
   const r = await apiCall(id ? 'PUT' : 'POST', '/api/supplies' + (id ? '/' + id : ''), body);
   if (!r || r.error) { showToast((r && r.error) || 'บันทึกไม่สำเร็จ', 'error'); return; }

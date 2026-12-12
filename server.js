@@ -1332,6 +1332,16 @@ app.get('/api/stats/attendance', auth, requireRole('admin','hr_manager','hr_staf
 const SUP_STATUS = ['ok', 'low', 'out', 'ord'];
 const SUP_TH = { ok: 'มีของแล้ว', low: 'ใกล้หมด', out: 'หมดแล้ว', ord: 'สั่งแล้ว' };
 const SUP_DEFAULTS = [['📦','กล่องเบอร์ 0','ใบ'],['📦','กล่องเบอร์ A','ใบ'],['📦','กล่องเบอร์ B','ใบ'],['📦','กล่องเบอร์ C','ใบ'],['🫧','บับเบิล 65 ซม.','ม้วน'],['🫧','บับเบิล 130 ซม.','ม้วน'],['🧻','เทปใส 2 นิ้ว','ม้วน'],['🧻','เทประวังแตก','ม้วน'],['🏷️','สติกเกอร์ใบปะหน้า','ม้วน'],['✉️','ซองไปรษณีย์','แพ็ก'],['🧽','กระดาษฝอย','ถุง'],['🖨️','กระดาษปริ้นความร้อน','ม้วน']];
+// Category for a consumable — used to group the shelf. Older items without one get a sensible default from their name.
+const SUP_CATS = ['กล่อง & ซอง', 'กันกระแทก', 'เทป & สติกเกอร์', 'การพิมพ์ & สำนักงาน', 'อื่น ๆ'];
+function supGuessCat(name) {
+  const n = String(name || '');
+  if (/กล่อง|ซอง|ถุง/.test(n)) return 'กล่อง & ซอง';
+  if (/บับเบิล|กันกระแทก|ฝอย|โฟม|air/i.test(n)) return 'กันกระแทก';
+  if (/เทป|สติกเกอร์|ฉลาก|ป้าย/.test(n)) return 'เทป & สติกเกอร์';
+  if (/กระดาษ|ปริ้น|หมึก|ปากกา|เครื่องเขียน/.test(n)) return 'การพิมพ์ & สำนักงาน';
+  return 'อื่น ๆ';
+}
 function seedSupplies() {
   store.settings = store.settings || {};
   if (store.settings.supplies_seeded) return;
@@ -1343,8 +1353,12 @@ const supAdmins = () => store.users.filter(u => ['admin', 'hr_manager'].includes
 const supLog = (it, uid, text) => { it.log = [...(it.log || []), { at: new Date().toISOString(), by: uid, text }].slice(-30); };
 const supOut = it => { const by = store.users.find(u => u.id === it.updated_by) || {}; return { ...it, updated_by_name: by.name || '', reporter_names: (it.reporters || []).map(id => (store.users.find(u => u.id === id) || {}).name || '') }; };
 const canManageSup = u => ['admin', 'hr_manager'].includes(u.role);
+app.get('/api/supplies/categories', auth, (req, res) => res.json([...new Set([...SUP_CATS, ...store.supplies.filter(s => s.active !== false && s.cat).map(s => s.cat)])]));
 app.get('/api/supplies', auth, (req, res) => {
   seedSupplies();
+  let changed = false;
+  store.supplies.forEach(s => { if (s.kind !== 'sku' && !s.cat) { s.cat = supGuessCat(s.name); changed = true; } });
+  if (changed) saveDb();
   res.json(store.supplies.filter(s => s.active !== false).map(supOut));
 });
 function supSetStatus(req, res, it, status, note, eta) {
@@ -1391,14 +1405,15 @@ app.post('/api/supplies', auth, (req, res) => {
   if (!canManageSup(req.user)) return res.status(403).json({ error: 'Forbidden' });
   const name = String(req.body.name || '').trim().slice(0, 80); if (!name) return res.status(400).json({ error: 'กรุณาระบุชื่อ' });
   if (store.supplies.some(s => s.active !== false && s.kind === 'supply' && s.name === name)) return res.status(409).json({ error: 'มีรายการนี้แล้ว' });
-  const it = { id: genId('supplies'), kind: 'supply', icon: String(req.body.icon || '📦').slice(0, 8), name, unit: String(req.body.unit || '').slice(0, 20), status: 'ok', active: true, reporters: [], log: [], created_at: new Date().toISOString() };
+  const it = { id: genId('supplies'), kind: 'supply', icon: String(req.body.icon || 'package').slice(0, 20), name, unit: String(req.body.unit || '').slice(0, 20), cat: String(req.body.cat || '').trim().slice(0, 40) || supGuessCat(name), status: 'ok', active: true, reporters: [], log: [], created_at: new Date().toISOString() };
   store.supplies.push(it); saveDb(); res.status(201).json(supOut(it));
 });
 app.put('/api/supplies/:id', auth, (req, res) => {
   if (!canManageSup(req.user)) return res.status(403).json({ error: 'Forbidden' });
   const it = store.supplies.find(s => s.id == req.params.id); if (!it) return res.status(404).json({ error: 'Not found' });
   if (req.body.name !== undefined) { const n = String(req.body.name).trim().slice(0, 80); if (!n) return res.status(400).json({ error: 'กรุณาระบุชื่อ' }); it.name = n; }
-  if (req.body.icon !== undefined) it.icon = String(req.body.icon).slice(0, 8);
+  if (req.body.icon !== undefined) it.icon = String(req.body.icon).slice(0, 20);
+  if (req.body.cat !== undefined) it.cat = String(req.body.cat).trim().slice(0, 40) || supGuessCat(it.name);
   if (req.body.unit !== undefined) it.unit = String(req.body.unit).slice(0, 20);
   if (req.body.active !== undefined) it.active = !!req.body.active;
   saveDb(); res.json(supOut(it));
