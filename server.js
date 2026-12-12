@@ -1349,13 +1349,26 @@ function seedSupplies() {
   SUP_DEFAULTS.forEach(([icon, name, unit]) => store.supplies.push({ id: genId('supplies'), kind: 'supply', icon, name, unit, status: 'ok', active: true, reporters: [], log: [], created_at: new Date().toISOString() }));
   store.settings.supplies_seeded = 1; saveDb();
 }
+// v2 list from the owner (Dec 2026): add any of these that aren't there yet — nothing is removed or renamed
+const SUP_V2 = [['กล่อง & ซอง','package',['กล่องเบอร์ D+11','กล่องเบอร์ M+','กล่องเบอร์ L','กล่องเบอร์ G','กล่องเบอร์ T5','กล่องเบอร์ 0'],'ใบ'],
+  ['กันกระแทก','bubble',['บับเบิลใหญ่','บับเบิลกลาง','บับเบิลเล็ก','บับเบิลหนอน'],'ม้วน'], ['กันกระแทก','layers',['ถุงเป่าลมใหญ่','ถุงเป่าลมเล็ก'],'แพ็ก'],
+  ['เทป & สติกเกอร์','roll',['เทป KHUMTONE','เทปน้ำตาล'],'ม้วน'],
+  ['การพิมพ์ & สำนักงาน','printer',['กระดาษ A4','กระดาษปริ้นความร้อน'],'รีม'], ['การพิมพ์ & สำนักงาน','tag',['กระดาษสติกเกอร์ สคบ'],'แพ็ก']];
+function seedSuppliesV2() {
+  if (store.settings.supplies_v2) return;
+  SUP_V2.forEach(([cat, icon, names, unit]) => names.forEach(name => {
+    if (store.supplies.some(s => s.active !== false && s.kind !== 'sku' && s.name === name)) return;
+    store.supplies.push({ id: genId('supplies'), kind: 'supply', icon, name, unit, cat, status: 'ok', active: true, reporters: [], log: [], created_at: new Date().toISOString() });
+  }));
+  store.settings.supplies_v2 = 1; saveDb();
+}
 const supAdmins = () => store.users.filter(u => ['admin', 'hr_manager'].includes(u.role));
 const supLog = (it, uid, text) => { it.log = [...(it.log || []), { at: new Date().toISOString(), by: uid, text }].slice(-30); };
 const supOut = it => { const by = store.users.find(u => u.id === it.updated_by) || {}; return { ...it, updated_by_name: by.name || '', reporter_names: (it.reporters || []).map(id => (store.users.find(u => u.id === id) || {}).name || '') }; };
 const canManageSup = u => ['admin', 'hr_manager'].includes(u.role);
 app.get('/api/supplies/categories', auth, (req, res) => res.json([...new Set([...SUP_CATS, ...store.supplies.filter(s => s.active !== false && s.cat).map(s => s.cat)])]));
 app.get('/api/supplies', auth, (req, res) => {
-  seedSupplies();
+  seedSupplies(); seedSuppliesV2();
   let changed = false;
   store.supplies.forEach(s => { if (s.kind !== 'sku' && !s.cat) { s.cat = supGuessCat(s.name); changed = true; } });
   if (changed) saveDb();
