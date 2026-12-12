@@ -8209,6 +8209,16 @@ const SUP_META = { ok: ['มีของ', '#22C55E', '#F0FDF4', '#BBF7D0'], low
   .sup-tile .tag{position:absolute;top:8px;right:8px;font-size:10.5px;font-weight:600;border-radius:99px;padding:1px 8px}.sup-tile .who{font-size:11px;color:var(--text-muted);margin-top:6px;min-height:15px}
   .sup-tile .bar{height:5px;border-radius:99px;margin:8px auto 0;width:70%}
   .sup-sec{font-weight:700;margin:20px 0 10px}
+  .sup-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+  .sup-card{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .sup-ch{display:flex;gap:10px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border)}
+  .sup-ch b{display:block;font-size:13.5px}.sup-ch small{color:var(--text-muted);font-size:11.5px}
+  .sup-cib{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;color:#fff;flex-shrink:0}
+  .sup-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #F3F4F6;cursor:pointer;min-height:46px}.sup-row:last-child{border-bottom:none}.sup-row:hover{background:#FAFAFA}
+  .sup-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}.sup-nm{flex:1;min-width:0}.sup-nm>div:first-child{font-weight:500}.sup-sub{font-size:11px;margin-top:1px}
+  .sup-act{display:flex;gap:4px;opacity:0;transition:.15s}.sup-row:hover .sup-act{opacity:1}
+  .sup-mini{border:1px solid var(--border);background:#fff;border-radius:7px;padding:3px 8px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}.sup-mini:hover{border-color:#111}.sup-mini.dk{background:#111;color:#fff;border-color:#111}
+  @media(hover:none){.sup-act{opacity:1}}
   @media(max-width:700px){.sup-kpis{grid-template-columns:1fr 1fr}.sup-grid{grid-template-columns:repeat(2,1fr)}}`;
   document.head.appendChild(st);
 })();
@@ -8227,30 +8237,40 @@ function _supCatBar(list) {
   const chip = (v, label, n) => `<button onclick="_sup.cat=${v === '' ? "''" : `'${_e(v).replace(/'/g, "\\'")}'`};renderSupplies()" style="border:1px solid ${_sup.cat === v ? '#111' : 'var(--border)'};background:${_sup.cat === v ? '#111' : '#fff'};color:${_sup.cat === v ? '#fff' : 'inherit'};border-radius:99px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap">${label} <span style="opacity:.6">${n}</span></button>`;
   return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px">${chip('', 'ทั้งหมด', list.length)}${cs.map(c => chip(c, _e(c), list.filter(s => (s.cat || 'อื่น ๆ') === c).length)).join('')}</div>`;
 }
+// Category cards (design 2): one card per category, items listed with a status dot, quick actions on hover
+const SUP_CAT_STYLE = { 'กล่อง & ซอง': ['#111827', 'package'], 'กันกระแทก': ['#0E7490', 'bubble'], 'เทป & สติกเกอร์': ['#B45309', 'tag'], 'การพิมพ์ & สำนักงาน': ['#6D28D9', 'printer'], 'อื่น ๆ': ['#4B5563', 'package'] };
 async function renderSupplies() {
   const body = document.getElementById('sup-body'); if (!body) return;
   document.getElementById('sup-add-btn').style.display = _supCanManage() ? '' : 'none';
   if (!_sup.loaded) body.innerHTML = '<div style="color:var(--text-muted);padding:20px">กำลังโหลด…</div>';
   await loadSupplies();
+  const mgr = _supCanManage(), order = { out: 0, low: 1, ord: 2, ok: 3 };
   const sup = _sup.items.filter(s => s.kind !== 'sku'), sku = _sup.items.filter(s => s.kind === 'sku');
-  const n = s => _sup.items.filter(x => x.status === s).length;
-  const order = { out: 0, low: 1, ord: 2, ok: 3 };
-  const tile = s => { const [t, c, bg, bd] = SUP_META[s.status] || SUP_META.ok;
-    const who = s.status === 'ord' ? (s.eta ? 'ได้ของ ' + _e(s.eta) : 'รอของ') : (s.status === 'low' || s.status === 'out') ? `${_e((s.reporter_names || [])[0] || s.updated_by_name)} · ${_supAgo(s.updated_at)}` : '';
-    return `<div class="sup-tile" data-sup="${s.id}" style="${s.status !== 'ok' ? `background:${bg};border-color:${bd}` : ''}" onclick="openSupTile(${s.id})">
-      ${s.status !== 'ok' ? `<span class="tag" style="background:${bd};color:${c}">${s.status === 'ord' ? '<i class=ic-cart></i> ' : ''}${t}</span>` : ''}
-      <div class="e">${supIc(s.icon)}</div><b>${_e(s.name)}</b><div class="bar" style="background:${c}"></div><div class="who">${who}</div></div>`; };
-  body.innerHTML = `<div class="sup-kpis">
-      <div class="sup-kpi" style="border-left-color:#DC2626"><div class="l"><i class=dot-r></i> หมดแล้ว</div><div class="v" style="color:#DC2626">${n('out')}</div></div>
-      <div class="sup-kpi" style="border-left-color:#F59E0B"><div class="l"><i class=dot-o></i> ใกล้หมด</div><div class="v">${n('low')}</div></div>
-      <div class="sup-kpi" style="border-left-color:#8B5CF6"><div class="l"><i class=ic-cart></i> สั่งแล้ว รอของ</div><div class="v">${n('ord')}</div></div>
-      <div class="sup-kpi" style="border-left-color:#22C55E"><div class="l"><i class=dot-g></i> มีของ</div><div class="v">${sup.filter(x => x.status === 'ok').length}</div></div></div>
-    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">แตะการ์ดเพื่อแจ้ง <b style="color:#D97706">ใกล้หมด</b> / <b style="color:#DC2626">หมดแล้ว</b> — ระบบแจ้งแอดมินให้อัตโนมัติ${_supCanManage() ? ' · แอดมินแตะการ์ดเพื่อกด <b style="color:#7C3AED"><i class=ic-cart></i> สั่งแล้ว</b>' : ''}</div>
-    ${sku.length ? `<div class="sup-sec"><i class=ic-package></i> สินค้าหมด / ใกล้หมด (${sku.length})</div><div class="sup-grid">${sku.sort((a, b) => order[a.status] - order[b.status]).map(tile).join('')}</div>` : ''}
-    ${_supCatBar(sup)}
-    ${_supCats(sup).filter(c => !_sup.cat || c === _sup.cat).map(c => { const xs = sup.filter(s => (s.cat || 'อื่น ๆ') === c).sort((a, b) => order[a.status] - order[b.status]);
-      const bad = xs.filter(s => s.status === 'low' || s.status === 'out').length;
-      return `<div class="sup-sec">${_e(c)} <span style="font-weight:500;color:var(--text-muted);font-size:12px">${xs.length} รายการ${bad ? ` · <span style="color:#DC2626">${bad} ต้องสั่ง</span>` : ''}</span></div><div class="sup-grid">${xs.map(tile).join('')}</div>`; }).join('') || '<div style="color:var(--text-muted)">ยังไม่มีรายการ</div>'}`;
+  const quick = s => {
+    const b = (st, label, dark) => `<button class="sup-mini${dark ? ' dk' : ''}" onclick="event.stopPropagation();quickSup(${s.id},'${st}')">${label}</button>`;
+    if (s.status === 'ok') return b('low', 'ใกล้หมด') + b('out', 'หมด');
+    if (s.status === 'ord') return b('ok', 'ได้ของแล้ว');
+    return (mgr ? b('ord', '<i class=ic-cart></i> สั่งแล้ว', true) : (s.status === 'low' ? b('out', 'หมด') : '')) + b('ok', 'มีของ');
+  };
+  const row = s => { const [t, c] = SUP_META[s.status] || SUP_META.ok;
+    const sub = s.status === 'ok' ? '' : [t, s.status === 'ord' && s.eta ? s.eta : '', (s.status === 'low' || s.status === 'out') ? _e((s.reporter_names || [])[0] || s.updated_by_name) : '', s.status !== 'ord' ? _supAgo(s.updated_at) : ''].filter(Boolean).join(' · ');
+    return `<div class="sup-row" data-sup="${s.id}" onclick="openSupTile(${s.id})"><span class="sup-dot" style="background:${c}"></span>
+      <div class="sup-nm"><div>${_e(s.name)}</div>${sub ? `<div class="sup-sub" style="color:${c}">${sub}</div>` : ''}</div><div class="sup-act">${quick(s)}</div></div>`; };
+  const card = (name, list, color, icon, extra) => { const xs = list.slice().sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name));
+    const bad = xs.filter(s => s.status === 'low' || s.status === 'out').length;
+    return `<div class="sup-card"${extra || ''}><div class="sup-ch"><div class="sup-cib" style="background:${color}"><i class=ic-${icon}></i></div>
+      <div><b>${_e(name)}</b><small>${xs.length} รายการ · ${bad ? `<span style="color:#DC2626">${bad} ต้องสั่ง</span>` : 'ครบ'}</small></div></div>${xs.map(row).join('')}</div>`; };
+  const cats = _supCats(sup);
+  body.innerHTML = `<div class="sup-cards">
+    ${sku.length ? card('สินค้าหมด / ใกล้หมด', sku, '#DC2626', 'package', ' style="border-color:#FCA5A5"') : ''}
+    ${cats.map(c => { const [col, icon] = SUP_CAT_STYLE[c] || ['#4B5563', 'package']; return card(c, sup.filter(s => (s.cat || 'อื่น ๆ') === c), col, icon); }).join('') || '<div style="color:var(--text-muted)">ยังไม่มีรายการ</div>'}
+  </div>`;
+}
+async function quickSup(id, status) {
+  const r = await apiCall('PUT', '/api/supplies/' + id + '/status', { status });
+  if (!r || !r.ok) { showToast((r && r.error) || 'บันทึกไม่สำเร็จ', 'error'); return; }
+  showToast(r.already_ordered ? 'แอดมินสั่งของนี้ไว้แล้ว — บันทึกการแจ้งของคุณแล้ว' : { low: 'แจ้งใกล้หมดแล้ว — แจ้งแอดมินให้แล้ว', out: 'แจ้งหมดแล้ว — แจ้งแอดมินให้แล้ว', ord: 'บันทึกว่าสั่งแล้ว — แจ้งคนที่แจ้งไว้แล้ว', ok: 'อัปเดตว่ามีของแล้ว' }[status], 'success');
+  renderSupplies();
 }
 function _supModal(html) {
   document.getElementById('sup-modal')?.remove();
