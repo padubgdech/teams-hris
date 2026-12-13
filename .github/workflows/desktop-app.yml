@@ -1,0 +1,39 @@
+# Builds the Windows desktop app (KHUMTONE Teams .exe) and publishes it as a GitHub Release.
+# Runs automatically when anything in desktop-app/ changes, or by hand from the Actions tab.
+name: Build Windows app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['desktop-app/**', '.github/workflows/desktop-app.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder --win nsis portable --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Read version
+        id: v
+        shell: bash
+        run: echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v${{ steps.v.outputs.version }}
+          name: KHUMTONE Teams for Windows v${{ steps.v.outputs.version }}
+          body: |
+            ดาวน์โหลดโปรแกรม KHUMTONE Teams สำหรับ Windows
+            - **KHUMTONE-Teams-Setup-*.exe** — ตัวติดตั้ง (แนะนำ) มีไอคอนบนเดสก์ท็อป + เมนู Start
+            - **KHUMTONE-Teams-Portable-*.exe** — เปิดใช้ได้เลยไม่ต้องติดตั้ง
+          files: desktop-app/dist/*.exe
+          make_latest: true
