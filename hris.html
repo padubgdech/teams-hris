@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KHUMTONE Teams — HR System</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2322C55E'/><circle cx='50' cy='38' r='18' fill='white'/><ellipse cx='50' cy='80' rx='28' ry='20' fill='white'/></svg>">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KHUMTONE">
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
@@ -8396,6 +8402,21 @@ async function saveSupItem(id, remove) {
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+</script>
+<script>
+// Installable app (PWA): register the service worker + show an "ติดตั้งแอป" button when the browser offers it
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+let _installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _installEvt = e; _showInstallBtn(); });
+function _showInstallBtn() {
+  if (document.getElementById('install-app-btn') || window.matchMedia('(display-mode: standalone)').matches) return;
+  const b = document.createElement('button'); b.id = 'install-app-btn';
+  b.innerHTML = '<i class=ic-package></i> ติดตั้งแอป';
+  b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9500;background:#111;color:#fff;border:none;border-radius:99px;padding:10px 16px;font:600 13px Kanit,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:6px;align-items:center';
+  b.onclick = async () => { if (!_installEvt) return; _installEvt.prompt(); const r = await _installEvt.userChoice; _installEvt = null; b.remove(); if (r && r.outcome === 'accepted') showToast('ติดตั้งแอปแล้ว — เปิดได้จากเดสก์ท็อป / เมนู Start', 'success'); };
+  document.body.appendChild(b);
+}
+window.addEventListener('appinstalled', () => document.getElementById('install-app-btn')?.remove());
 </script>
 </body>
 </html>

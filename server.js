@@ -207,9 +207,12 @@ function sanitize(v, key) {
 app.use((req, res, next) => { if (req.body && typeof req.body === 'object') sanitize(req.body, ''); next(); });
 
 // Only the web app itself is public — never the server source, scripts or data files.
-const PUBLIC_FILES = { '/': 'hris.html', '/hris.html': 'hris.html', '/index.html': 'hris.html', '/config.js': 'config.js' };
+const PUBLIC_FILES = { '/': 'hris.html', '/hris.html': 'hris.html', '/index.html': 'hris.html', '/config.js': 'config.js',
+  '/manifest.webmanifest': 'manifest.webmanifest', '/sw.js': 'sw.js', '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/icon-maskable.png': 'icon-maskable.png', '/apple-touch-icon.png': 'apple-touch-icon.png' };
 app.get(Object.keys(PUBLIC_FILES), (req, res) => {
   res.set('Cache-Control', 'no-cache');
+  if (req.path === '/manifest.webmanifest') res.type('application/manifest+json');
+  if (req.path === '/sw.js') res.set('Service-Worker-Allowed', '/');
   res.sendFile(path.join(__dirname, PUBLIC_FILES[req.path]));
 });
 
